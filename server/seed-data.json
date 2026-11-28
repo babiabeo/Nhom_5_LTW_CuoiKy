@@ -1,0 +1,523 @@
+{
+  "users": [
+    {
+      "name": "Admin",
+      "email": "admin@web.com",
+      "role": "admin"
+    },
+    {
+      "name": "User 0",
+      "email": "user@web.com",
+      "role": "user"
+    }
+  ],
+  "recipes": [
+    {
+      "title": "Thịt Kho Trứng",
+      "description": "Thịt ba chỉ mềm béo hòa quyện cùng trứng bùi ngậy trong nước sốt kho màu vàng nâu đậm đà, chuẩn vị cơm nhà.",
+      "imageUrl": "https://res.cloudinary.com/yvwhmakx/image/upload/v1795313374/cookbook_recipes/bwfebkhibzje8jy7ysko.webp",
+      "cookingTime": 90,
+      "difficulty": "Trung bình",
+      "category": "Món mặn",
+      "status": "approved",
+      "ingredients": [
+        {
+          "name": "thịt ba chỉ",
+          "quantity": 500,
+          "unit": "g"
+        },
+        {
+          "name": "trứng gà",
+          "quantity": 4,
+          "unit": "quả"
+        },
+        {
+          "name": "tỏi",
+          "quantity": 2,
+          "unit": "tép"
+        },
+        {
+          "name": "ớt khô",
+          "quantity": 2,
+          "unit": "quả"
+        },
+        {
+          "name": "nước mắm",
+          "quantity": 45,
+          "unit": "ml"
+        },
+        {
+          "name": "đường",
+          "quantity": 1,
+          "unit": "muỗng canh"
+        },
+        {
+          "name": "dầu ăn",
+          "quantity": 1,
+          "unit": "muỗng cà phê"
+        },
+        {
+          "name": "nước",
+          "quantity": 350,
+          "unit": "ml"
+        },
+        {
+          "name": "nước nóng",
+          "quantity": 50,
+          "unit": "ml"
+        },
+        {
+          "name": "tiêu đen",
+          "quantity": 0.5,
+          "unit": "muỗng cà phê"
+        }
+      ],
+      "steps": [
+        {
+          "stepNumber": 1,
+          "instruction": "Thịt ba chỉ rửa sạch, thấm khô rồi cắt thành miếng khoảng 3–4 cm."
+        },
+        {
+          "stepNumber": 2,
+          "instruction": "Ướp thịt với 45 ml nước mắm, 1 muỗng cà phê đường, tỏi băm và một ít tiêu đen. Trộn đều rồi để khoảng 30 phút."
+        },
+        {
+          "stepNumber": 3,
+          "instruction": "Trong lúc chờ thịt thấm gia vị, luộc 4 quả trứng khoảng 8–10 phút. Ngâm qua nước lạnh rồi bóc vỏ, để riêng."
+        },
+        {
+          "stepNumber": 4,
+          "instruction": "Cho 2 muỗng cà phê đường còn lại và 1 muỗng cà phê dầu ăn vào nồi. Đun lửa nhỏ đến khi đường tan và chuyển sang màu vàng nâu caramel. Không để đường quá sẫm để tránh bị đắng."
+        },
+        {
+          "stepNumber": 5,
+          "instruction": "Cho phần thịt đã ướp vào nồi nước màu. Đảo khoảng 3–5 phút để các mặt thịt săn lại và bám màu."
+        },
+        {
+          "stepNumber": 6,
+          "instruction": "Dùng tăm xiên nhẹ vài lỗ trên mỗi quả trứng rồi cho vào nồi. Thêm 350 ml nước, tiêu đen và ớt khô đã cắt đôi, bỏ hạt. Đun đến khi nước bắt đầu sôi. Nếu có bọt, có thể hớt bọt để nước kho trong hơn."
+        },
+        {
+          "stepNumber": 7,
+          "instruction": "Hạ xuống lửa nhỏ nhất vẫn giữ được trạng thái sôi riu riu và kho không đậy nắp khoảng 40–45 phút. Thỉnh thoảng nhẹ nhàng trở trứng để các mặt lên màu đều. Không cần đảo thịt quá nhiều."
+        },
+        {
+          "stepNumber": 8,
+          "instruction": "Nếu nước cạn quá nhanh trong khi thịt chưa đủ mềm, châm thêm khoảng 50 ml nước nóng rồi tiếp tục kho ở lửa nhỏ."
+        },
+        {
+          "stepNumber": 9,
+          "instruction": "Khi thịt đã mềm và nước kho cô lại đến độ mong muốn, nếm thử rồi tắt bếp. Có thể rắc thêm một ít tiêu đen hoặc hành lá nếu thích."
+        }
+      ]
+    },
+    {
+      "title": "Bánh Pancake Sữa Tươi Bông Xốp",
+      "description": "Bánh mềm xốp, thơm dịu và cực kỳ ngon miệng, thích hợp cho cả gia đình. Bánh pancake sữa tươi kết hợp tuyệt vời cùng các loại sốt ngọt và kem chua, là lựa chọn lý tưởng cho bữa sáng dinh dưỡng, nhanh gọn và dễ làm!",
+      "imageUrl": "https://res.cloudinary.com/yvwhmakx/image/upload/v1795314535/cookbook_recipes/fje23ispukhy7hbiinkm.jpg",
+      "cookingTime": 25,
+      "difficulty": "Dễ",
+      "category": "Món ngọt",
+      "status": "approved",
+      "ingredients": [
+        {
+          "name": "sữa tươi",
+          "quantity": 300,
+          "unit": "ml"
+        },
+        {
+          "name": "bột mì",
+          "quantity": 300,
+          "unit": "g"
+        },
+        {
+          "name": "đường",
+          "quantity": 2,
+          "unit": "muỗng canh"
+        },
+        {
+          "name": "trứng",
+          "quantity": 2,
+          "unit": "quả"
+        },
+        {
+          "name": "bơ",
+          "quantity": 60,
+          "unit": "g"
+        },
+        {
+          "name": "bột nở",
+          "quantity": 11,
+          "unit": "g"
+        },
+        {
+          "name": "dầu ăn",
+          "quantity": 1,
+          "unit": "muỗng canh"
+        }
+      ],
+      "steps": [
+        {
+          "stepNumber": 1,
+          "instruction": "Để trứng và sữa tươi về nhiệt độ phòng. Đập trứng vào tô, đánh tan cùng đường và chút vani cho mịn mượt."
+        },
+        {
+          "stepNumber": 2,
+          "instruction": "Đổ sữa tươi vào tô trứng, khuấy đều tay cho hòa quyện."
+        },
+        {
+          "stepNumber": 3,
+          "instruction": "Đun chảy bơ, đổ từ từ vào hỗn hợp trứng sữa và khuấy liên tục để trứng không bị vón."
+        },
+        {
+          "stepNumber": 4,
+          "instruction": "Rây từ từ bột mì, bột nở và chút muối vào tô, trộn đều tay đến khi thu được hỗn hợp bột đặc sánh, mịn mượt không vón cục."
+        },
+        {
+          "stepNumber": 5,
+          "instruction": "Làm nóng chảo chống dính trên lửa vừa nhỏ, phết một lớp dầu ăn thật mỏng lên mặt chảo."
+        },
+        {
+          "stepNumber": 6,
+          "instruction": "Múc từng vá bột đổ vào chảo thành hình tròn vừa ăn, rán mỗi mặt khoảng 1–2 phút đến khi mặt bánh nổi bọt khí và chín vàng đều hai mặt."
+        },
+        {
+          "stepNumber": 7,
+          "instruction": "Xếp bánh ra đĩa, phết thêm chút bơ nếu thích và thưởng thức nóng cùng mật ong, mứt trái cây hoặc sữa chua."
+        }
+      ]
+    },
+    {
+      "title": "Nước chanh mật ong",
+      "description": "Thức uống thơm ngon, giàu vitamin và cực kỳ dễ pha chế. Nước chanh mật ong giúp giải nhiệt sảng khoái vào ngày hè nóng bức hoặc giữ ấm cơ thể hiệu quả trong mùa đông.",
+      "imageUrl": "https://res.cloudinary.com/yvwhmakx/image/upload/v1795316357/cookbook_recipes/vypxvqrx1nblq9dod4t4.jpg",
+      "cookingTime": 10,
+      "difficulty": "Dễ",
+      "category": "Đồ uống",
+      "status": "approved",
+      "ingredients": [
+        {
+          "name": "nước",
+          "quantity": 2,
+          "unit": "l"
+        },
+        {
+          "name": "chanh vàng",
+          "quantity": 1,
+          "unit": "quả"
+        },
+        {
+          "name": "mật ong",
+          "quantity": 3,
+          "unit": "muỗng canh"
+        }
+      ],
+      "steps": [
+        {
+          "stepNumber": 1,
+          "instruction": "Đun sôi nước trước, sau đó để nguội bớt về khoảng 70–80°C — nước vẫn còn nóng nhưng không quá sôi sục (để không làm đắng vỏ chanh và mất dưỡng chất)."
+        },
+        {
+          "stepNumber": 2,
+          "instruction": "Rửa thật sạch chanh vàng dưới vòi nước ấm (có thể dùng bàn chải mềm và nước rửa rau củ chuyên dụng để chà sạch lớp sáp bảo quản thường phủ trên vỏ chanh). Cắt chanh đã rửa sạch thành từng lát tròn mỏng."
+        },
+        {
+          "stepNumber": 3,
+          "instruction": "Xếp các lát chanh vào bình hoặc ly phù hợp (tốt nhất là chất liệu thủy tinh hoặc gốm sứ, tránh dùng đồ kim loại). Rót phần nước nóng đã chuẩn bị vào bình chanh rồi để nguội dần về khoảng 30°C — chỉ còn hơi ấm nhẹ."
+        },
+        {
+          "stepNumber": 4,
+          "instruction": "Thêm mật ong vào và khuấy đều (nên dùng mật ong dạng lỏng để dễ hòa tan; nếu mật ong bị kết tinh/đóng đường, hãy ngâm hũ mật ong vào nước ấm cách thủy cho tan chảy trước). Nếu uống lạnh, cho bình nước vào ngăn mát tủ lạnh vài tiếng trước khi dùng. Nếu uống nóng, có thể cho mật ong ngay sau khi rót nước ấm (khoảng 70°C) và khuấy đều để thưởng thức luôn."
+        },
+        {
+          "stepNumber": 5,
+          "instruction": "Có thể thêm vài lá bạc hà để tăng hương thơm the mát hoặc vài lát chanh xanh cho đậm vị nhiệt đới. Thêm đá viên nếu dùng lạnh."
+        }
+      ]
+    },
+    {
+      "title": "Đậu bắp xào thịt bò",
+      "description": "Đậu bắp xanh giòn, giữ trọn độ ngọt tự nhiên kết hợp cùng thịt bò xào lửa lớn mềm mọng, thấm đẫm hương tỏi phi thơm lừng. Món xào nhanh gọn, giàu dinh dưỡng và cực kỳ đưa cơm.",
+      "imageUrl": "https://res.cloudinary.com/yvwhmakx/image/upload/v1795317475/cookbook_recipes/zeqi6rafd9tvvzausdt9.jpg",
+      "cookingTime": 15,
+      "difficulty": "Dễ",
+      "category": "Món mặn",
+      "status": "approved",
+      "ingredients": [
+        {
+          "name": "thịt bò",
+          "quantity": 150,
+          "unit": "g"
+        },
+        {
+          "name": "đậu bắp",
+          "quantity": 450,
+          "unit": "g"
+        },
+        {
+          "name": "tỏi",
+          "quantity": 6,
+          "unit": "tép"
+        },
+        {
+          "name": "gừng",
+          "quantity": 1,
+          "unit": "củ"
+        },
+        {
+          "name": "bột nêm",
+          "quantity": 0.5,
+          "unit": "muỗng cà phê"
+        },
+        {
+          "name": "đường",
+          "quantity": 0.5,
+          "unit": "muỗng cà phê"
+        },
+        {
+          "name": "dầu hào",
+          "quantity": 1,
+          "unit": "muỗng cà phê"
+        },
+        {
+          "name": "dầu ăn",
+          "quantity": 1,
+          "unit": "muỗng canh"
+        }
+      ],
+      "steps": [
+        {
+          "stepNumber": 1,
+          "instruction": "Thịt bò thái miếng vừa ăn, ướp cùng 1/2 muỗng cà phê bột nêm, 1/2 muỗng cà phê đường, 1 muỗng cà phê dầu hào và 1 muỗng canh dầu ăn để thịt mềm mọng."
+        },
+        {
+          "stepNumber": 2,
+          "instruction": "Đậu bắp rửa sạch, cắt bỏ cuống và cắt đôi. Đập dập tỏi và gừng và băm nhuyễn."
+        },
+        {
+          "stepNumber": 3,
+          "instruction": "Phi thơm tỏi, gừng băm với dầu ăn, cho thịt bò vào xào ở lửa lớn. Đảo nhanh tay đến khi thịt vừa chuyển sang màu hồng nhạt thì tắt bếp, trút ra bát riêng để thịt không bị dai."
+        },
+        {
+          "stepNumber": 4,
+          "instruction": "Phi thơm tỏi băm nhỏ, cho đậu bắp vào đảo đều ở lửa lớn. Cho thêm 1/3 bát con nước để đậu bắp chín nhanh, giữ màu xanh và độ giòn. Nêm nếm bột nêm, dầu hào cho vừa với khẩu vị gia đình. Khi đậu đã chín tới, cho thịt bò vào đảo nhanh rồi tắt bếp."
+        },
+        {
+          "stepNumber": 5,
+          "instruction": "Trình bày món ăn ra đĩa, rắc thêm chút tiêu xay nếu thích."
+        }
+      ]
+    },
+    {
+      "title": "Canh cải thảo cà rốt thịt xay",
+      "description": "Món canh đơn giản",
+      "imageUrl": "https://res.cloudinary.com/yvwhmakx/image/upload/v1795857686/cookbook_recipes/g1boycptsxlziui8fbv3.webp",
+      "cookingTime": 15,
+      "difficulty": "Dễ",
+      "category": "Món canh",
+      "status": "approved",
+      "ingredients": [
+        {
+          "name": "thịt xay",
+          "quantity": 50,
+          "unit": "g"
+        },
+        {
+          "name": "cải thảo",
+          "quantity": 100,
+          "unit": "g"
+        },
+        {
+          "name": "cà rốt",
+          "quantity": 40,
+          "unit": "g"
+        },
+        {
+          "name": "hành lá",
+          "quantity": 20,
+          "unit": "g"
+        },
+        {
+          "name": "muối",
+          "quantity": 1,
+          "unit": "muỗng cà phê"
+        }
+      ],
+      "steps": [
+        {
+          "stepNumber": 1,
+          "instruction": "Cải thảo rửa sạch cắt khúc."
+        },
+        {
+          "stepNumber": 2,
+          "instruction": "Cà rốt gọt vỏ, bào sợi."
+        },
+        {
+          "stepNumber": 3,
+          "instruction": "Cho thịt vào nồi nước có gia vị, nước sôi cho cải thảo và cà rốt vào, rau củ chín tới thì múc ra tô, thêm hành lá cắt nhỏ."
+        }
+      ]
+    },
+    {
+      "title": "Bánh mì nướng phô mai",
+      "description": "Một món ăn đơn giản với bánh mì với phô mai",
+      "imageUrl": "https://res.cloudinary.com/yvwhmakx/image/upload/v1795858695/cookbook_recipes/mm3uyyvnrclmqabezni4.webp",
+      "cookingTime": 5,
+      "difficulty": "Dễ",
+      "category": "Món mặn",
+      "status": "approved",
+      "ingredients": [
+        {
+          "name": "bánh mì",
+          "quantity": 1,
+          "unit": "ổ"
+        },
+        {
+          "name": "bơ lạt",
+          "quantity": 200,
+          "unit": "g"
+        },
+        {
+          "name": "phô mai mặn",
+          "quantity": 400,
+          "unit": "g"
+        },
+        {
+          "name": "sữa tươi ít đường",
+          "quantity": 300,
+          "unit": "ml"
+        },
+        {
+          "name": "đường",
+          "quantity": 1,
+          "unit": "muỗng cà phê"
+        }
+      ],
+      "steps": [
+        {
+          "stepNumber": 1,
+          "instruction": "Cho bơ lạt, phô mai mặn, sữa, đường vào nồi, nấu lửa nhỏ vì sốt dễ bị cháy (Sốt phô mai còn thừa thì để ngăn mát dùng dần)."
+        },
+        {
+          "stepNumber": 2,
+          "instruction": "Bánh mì cắt đôi, phết sốt phô mai lên trên."
+        },
+        {
+          "stepNumber": 3,
+          "instruction": "Cho vào nồi chiên không dầu bật 180°C 1 phút là xong."
+        }
+      ]
+    },
+    {
+      "title": "Panna cotta trái cây",
+      "description": "Tráng miệng với panna cotta trái cây là một lựa chọn hợp lý cho bữa phụ.",
+      "imageUrl": "https://res.cloudinary.com/yvwhmakx/image/upload/v1795859436/cookbook_recipes/smhjf0hq9qaqo475gkia.webp",
+      "cookingTime": 30,
+      "difficulty": "Dễ",
+      "category": "Món ngọt",
+      "status": "approved",
+      "ingredients": [
+        {
+          "name": "whipping cream (nhỏ)",
+          "quantity": 1,
+          "unit": "hộp"
+        },
+        {
+          "name": "gelatin",
+          "quantity": 5,
+          "unit": "lá"
+        },
+        {
+          "name": "sữa tươi có đường",
+          "quantity": 1,
+          "unit": "l"
+        }
+      ],
+      "steps": [
+        {
+          "stepNumber": 1,
+          "instruction": "Gelatin ngâm nước 5 phút cho nở. Cho sữa tươi vào nồi đun lửa vừa, sữa vừa sôi thì vớt gelatin cho vào nồi đun tiếp và khuấy cho gelatin tan ra."
+        },
+        {
+          "stepNumber": 2,
+          "instruction": "Sau đó cho whipping cream vào khuấy đều, lọc lại cho mịn và múc vào từng hộp nhỏ."
+        },
+        {
+          "stepNumber": 3,
+          "instruction": "Để vào tủ lạnh 3 tiếng là đạt. Cắt nhỏ trái cây các loại để trang trí lên trên, vừa đẹp mắt vừa ngon."
+        },
+        {
+          "stepNumber": 4,
+          "instruction": "Có thể cho thêm lớp kem dẻo matcha và trân châu lên trên, hoặc kết hợp thêm lớp trái cây trên cùng."
+        }
+      ]
+    },
+    {
+      "title": "Cacao sữa kem béo",
+      "description": "Sự kết hợp hoàn hảo giữa vị cacao nguyên chất đậm đà, hơi đắng nhẹ cùng lớp sữa kem sánh mịn, béo ngậy và ngọt dịu. Thức uống thơm lừng, dễ pha chế, dùng nóng hay thêm đá lạnh đều cực kỳ cuốn hút.",
+      "imageUrl": "https://res.cloudinary.com/yvwhmakx/image/upload/v1795860044/cookbook_recipes/ydklf5oqlreyj918gulq.webp",
+      "cookingTime": 5,
+      "difficulty": "Dễ",
+      "category": "Đồ uống",
+      "status": "approved",
+      "ingredients": [
+        {
+          "name": "whipping cream",
+          "quantity": 50,
+          "unit": "ml"
+        },
+        {
+          "name": "sữa tươi",
+          "quantity": 150,
+          "unit": "ml"
+        },
+        {
+          "name": "bột cacao",
+          "quantity": 3,
+          "unit": "muỗng canh"
+        },
+        {
+          "name": "đường",
+          "quantity": 0.5,
+          "unit": "muỗng cà phê"
+        }
+      ],
+      "steps": [
+        {
+          "stepNumber": 1,
+          "instruction": "Cho 2,5 muỗng canh bột cacao vào ly, thêm sữa và khuấy đều rồi cho đá viên vào."
+        },
+        {
+          "stepNumber": 2,
+          "instruction": "Cho đường vào whipping cream, dùng máy đánh bông mềm và cho vào túi bắt kem, cho vào phía trên ly cacao sữa."
+        },
+        {
+          "stepNumber": 3,
+          "instruction": "Cuối cùng cho phần cacao còn lại lên phía trên để trang trí."
+        }
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "name": "Món mặn",
+      "slug": "mon-man",
+      "description": "Các món mặn ăn kèm cơm hoặc bún"
+    },
+    {
+      "name": "Món canh",
+      "slug": "mon-canh",
+      "description": "Các món canh thanh mát"
+    },
+    {
+      "name": "Món ngọt",
+      "slug": "mon-ngot",
+      "description": "Chè, bánh ngọt và trái cây"
+    },
+    {
+      "name": "Đồ uống",
+      "slug": "do-uong",
+      "description": "Trà, sinh tố, nước ép giải nhiệt"
+    }
+  ]
+}
