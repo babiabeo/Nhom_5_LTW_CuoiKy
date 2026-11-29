@@ -18,12 +18,32 @@ export async function getAllRecipes(req, res, next) {
       difficulty,
       minRating,
       maxTime,
+      status,
+      author,
       sort = "newest",
       page = 1,
       limit = 10,
     } = req.query;
 
-    const filter = { status: "approved" };
+    const filter = {};
+    const isAdmin = req.user?.role === "admin";
+
+    if (author) {
+      if (!mongoose.Types.ObjectId.isValid(author)) {
+        return res.status(400).json(errJson("ID tác giả không hợp lệ"));
+      }
+      filter.author = author;
+    }
+
+    const canSeeAll = isAdmin || (author && author === req.user?.id);
+    if (!canSeeAll) {
+      filter.status = "approved";
+    } else if (status && status !== "all") {
+      if (!["pending", "approved", "rejected"].includes(status)) {
+        return res.status(400).json(errJson("Trạng thái không hợp lệ"));
+      }
+      filter.status = status;
+    }
 
     if (search?.trim()) {
       const escapedSearch = search
@@ -74,7 +94,7 @@ export async function getAllRecipes(req, res, next) {
 
     let sortOption = { createdAt: -1 };
     if (sort === "rating") {
-      sortOption = { averageRating: -1, ratingsCount: -1, createdAt: -1 };
+      sortOption = { averageRating: -1, reviewCount: -1, createdAt: -1 };
     } else if (sort === "oldest") {
       sortOption = { createdAt: 1 };
     } else if (sort === "quickest") {
@@ -89,6 +109,7 @@ export async function getAllRecipes(req, res, next) {
       Recipe.find(filter)
         .populate("author", "name role")
         .populate("category", "name slug")
+        .select("-ingredients -steps -createdAt -updatedAt")
         .sort(sortOption)
         .skip(skip)
         .limit(limitNum)
@@ -136,160 +157,97 @@ export async function getSuggestedRecipes(req, res, next) {
         .json(errJson("Danh sách nguyên liệu không hợp lệ"));
     }
 
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const limit = Math.min(30, Math.max(1, Number(req.query.limit) || 12));
+    const skip = (page - 1) * limit;
+
     const escapedIngredients = userIngredients.map((ing) =>
       ing.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
     );
     const regexList = escapedIngredients.map((ing) => new RegExp(ing, "i"));
+    const matchStage = {
+      status: "approved",
+      "ingredients.name": { $in: regexList },
+    };
 
-    const recipes = await Recipe.aggregate([
-      {
-        $match: {
-          status: "approved",
-          "ingredients.name": { $in: regexList },
-        },
-      },
-      {
-        $addFields: {
-          matchedIngredients: {
+    const matchCountExpr = escapedIngredients.map((ing) => ({
+      $cond: [
+        {
+          $anyElementTrue: {
             $map: {
-              input: {
-                $filter: {
-                  input: "$ingredients",
-                  as: "ing",
-                  cond: {
-                    $anyElementTrue: {
-                      $map: {
-                        input: escapedIngredients,
-                        as: "uIng",
-                        in: {
-                          $regexMatch: {
-                            input: "$$ing.name",
-                            regex: "$$uIng",
-                            options: "i",
-                          },
-                        },
-                      },
-                    },
-                  },
-                },
+              input: "$ingredients",
+              as: "i",
+              in: {
+                $regexMatch: { input: "$$i.name", regex: ing, options: "i" },
               },
-              as: "m",
-              in: "$$m.name",
             },
           },
-          missingIngredients: {
-            $map: {
-              input: {
-                $filter: {
-                  input: "$ingredients",
-                  as: "ing",
-                  cond: {
-                    $not: {
-                      $anyElementTrue: {
-                        $map: {
-                          input: escapedIngredients,
-                          as: "uIng",
-                          in: {
-                            $regexMatch: {
-                              input: "$$ing.name",
-                              regex: "$$uIng",
-                              options: "i",
-                            },
-                          },
-                        },
-                      },
-                    },
-                  },
-                },
-              },
-              as: "miss",
-              in: "$$miss.name",
-            },
-          },
-          totalIngredients: { $size: { $ifNull: ["$ingredients", []] } },
         },
-      },
-      {
-        $addFields: {
-          matchedCount: { $size: "$matchedIngredients" },
-          missingCount: { $size: "$missingIngredients" },
-          matchPercentage: {
-            $cond: [
-              { $gt: ["$totalIngredients", 0] },
-              {
-                $round: [
-                  {
-                    $multiply: [
-                      {
-                        $divide: [
-                          { $size: "$matchedIngredients" },
-                          "$totalIngredients",
-                        ],
-                      },
-                      100,
-                    ],
-                  },
-                  0,
-                ],
-              },
-              0,
-            ],
+        1,
+        0,
+      ],
+    }));
+
+    const [recipes, total] = await Promise.all([
+      Recipe.aggregate([
+        { $match: matchStage },
+        {
+          $addFields: {
+            matchCount: { $add: matchCountExpr },
+            totalIngredients: { $size: "$ingredients" },
           },
         },
-      },
-      {
-        $sort: {
-          matchedCount: -1,
-          matchPercentage: -1,
-          averageRating: -1,
+        { $sort: { matchCount: -1, averageRating: -1, createdAt: -1 } },
+        { $skip: skip },
+        { $limit: limit },
+        {
+          $lookup: {
+            from: "users",
+            localField: "author",
+            foreignField: "_id",
+            pipeline: [{ $project: { name: 1, role: 1 } }],
+            as: "author",
+          },
         },
-      },
-      { $limit: limit },
-      {
-        $lookup: {
-          from: "users",
-          localField: "author",
-          foreignField: "_id",
-          pipeline: [{ $project: { name: 1 } }],
-          as: "author",
+        { $unwind: { path: "$author", preserveNullAndEmptyArrays: true } },
+        {
+          $lookup: {
+            from: "categories",
+            localField: "category",
+            foreignField: "_id",
+            pipeline: [{ $project: { name: 1, slug: 1 } }],
+            as: "category",
+          },
         },
-      },
-      { $unwind: { path: "$author", preserveNullAndEmptyArrays: true } },
-      {
-        $lookup: {
-          from: "categories",
-          localField: "category",
-          foreignField: "_id",
-          pipeline: [{ $project: { name: 1, slug: 1 } }],
-          as: "category",
+        { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
+        {
+          $project: {
+            title: 1,
+            description: 1,
+            imageUrl: 1,
+            cookingTime: 1,
+            difficulty: 1,
+            averageRating: 1,
+            reviewCount: 1,
+            author: 1,
+            category: 1,
+            matchCount: 1,
+            totalIngredients: 1,
+          },
         },
-      },
-      { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
-      {
-        $project: {
-          title: 1,
-          description: 1,
-          imageUrl: 1,
-          cookingTime: 1,
-          difficulty: 1,
-          averageRating: 1,
-          reviewCount: 1,
-          author: 1,
-          category: 1,
-          matchedCount: 1,
-          totalIngredients: 1,
-          matchPercentage: 1,
-          matchedIngredients: 1,
-          missingIngredients: 1,
-        },
-      },
+      ]),
+      Recipe.countDocuments(matchStage),
     ]);
 
     return res.status(200).json(
       successJson({
-        total: recipes.length,
         recipes,
+        pagination: {
+          total,
+          page,
+          limit,
+          totalPages: Math.ceil(total / limit),
+        },
       }),
     );
   } catch (error) {
@@ -299,8 +257,19 @@ export async function getSuggestedRecipes(req, res, next) {
 
 export async function getRecipe(req, res, next) {
   try {
-    const recipe = await Recipe.findById(req.params.id).lean();
+    const recipe = await Recipe.findById(req.params.id)
+      .populate("author", "name role")
+      .populate("category", "name slug")
+      .lean();
     if (!recipe) {
+      return res.status(404).json(errJson("Không tìm thấy món nào"));
+    }
+
+    const isOwner =
+      req.user?.id && recipe.author?._id?.toString() === req.user.id;
+    const isAdmin = req.user?.role === "admin";
+
+    if (recipe.status !== "approved" && !isOwner && !isAdmin) {
       return res.status(404).json(errJson("Không tìm thấy món nào"));
     }
 
@@ -365,7 +334,7 @@ export async function createRecipe(req, res, next) {
     });
 
     await newRecipe.populate([
-      { path: "author", select: "name" },
+      { path: "author", select: "name role" },
       { path: "category", select: "name slug" },
     ]);
 
@@ -400,7 +369,7 @@ export async function updateRecipe(req, res, next) {
     }
 
     const isAuthor = recipe.author.toString() === req.user.id;
-    const isAdmin = req.user.role === "admin";
+    const isAdmin = req.user?.role === "admin";
     if (!isAuthor && !isAdmin) {
       return res
         .status(403)
@@ -430,7 +399,7 @@ export async function updateRecipe(req, res, next) {
     }
 
     if (ingredients !== undefined) {
-      const parsedIngredients = parseJsonField(ingredients);
+      const parsedIngredients = parseJson(ingredients);
       if (!Array.isArray(parsedIngredients)) {
         return res
           .status(400)
@@ -440,7 +409,7 @@ export async function updateRecipe(req, res, next) {
     }
 
     if (steps !== undefined) {
-      const parsedSteps = parseJsonField(steps);
+      const parsedSteps = parseJson(steps);
       if (!Array.isArray(parsedSteps)) {
         return res
           .status(400)
@@ -467,7 +436,7 @@ export async function updateRecipe(req, res, next) {
     }
 
     await recipe.populate([
-      { path: "author", select: "name" },
+      { path: "author", select: "name role" },
       { path: "category", select: "name slug" },
     ]);
 
@@ -511,19 +480,14 @@ export async function deleteRecipe(req, res, next) {
     await Promise.all([
       Recipe.findByIdAndDelete(id),
       User.updateMany({ favorites: id }, { $pull: { favorites: id } }),
-      Review.deleteMany({ recipeId: id }),
+      Review.deleteMany({ recipe: id }),
     ]);
 
     if (recipe.imageUrl) {
       deleteCloudinaryImage(recipe.imageUrl);
     }
 
-    return res.status(200).json(
-      successJson({
-        _id: recipe._id,
-        message: "Đã xóa công thức thành công",
-      }),
-    );
+    return res.status(200).json(successJson("Đã xoá thành công."));
   } catch (error) {
     next(error);
   }
@@ -552,7 +516,7 @@ export async function updateRecipeStatus(req, res, next) {
       { $set: { status } },
       { returnDocument: "after", runValidators: true },
     )
-      .populate("author", "name email")
+      .populate("author", "name role")
       .populate("category", "name slug")
       .lean();
 

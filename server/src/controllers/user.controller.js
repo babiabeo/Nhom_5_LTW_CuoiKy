@@ -1,10 +1,21 @@
 import bcrypt from "bcryptjs";
+import mongoose from "mongoose";
 
 import User from "../models/User.js";
 import MealPlan from "../models/MealPlan.js";
 import Recipe from "../models/Recipe.js";
 
 import { errJson, successJson } from "../utils/json.js";
+
+const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+const MEALS = ["breakfast", "lunch", "dinner"];
+
+const POPULATE_PATHS = DAYS.flatMap((day) =>
+  MEALS.map((meal) => ({
+    path: `days.${day}.${meal}`,
+    select: "title imageUrl cookingTime ingredients",
+  })),
+);
 
 export async function getAllUsers(req, res, next) {
   try {
@@ -117,7 +128,7 @@ export async function deleteUser(req, res, next) {
     if (id === req.user.id) {
       return res
         .status(400)
-        .json(errJson("Không thể tự xóa tài khoản của chính mình"));
+        .json(errJson("Không thể tự xóa tài khoản của chính mình theo cách này"));
     }
 
     const deletedUser = await User.findByIdAndDelete(id).lean();
@@ -126,16 +137,11 @@ export async function deleteUser(req, res, next) {
     }
 
     await Promise.all([
-      MealPlan.deleteOne({ userId: id }),
+      MealPlan.deleteOne({ user: id }),
       Recipe.deleteMany({ author: id }),
     ]);
 
-    return res.status(200).json(
-      successJson({
-        _id: deletedUser._id,
-        message: "Đã xóa người dùng thành công",
-      }),
-    );
+    return res.status(200).json(successJson("Đã xoá thành công."));
   } catch (error) {
     next(error);
   }
@@ -215,16 +221,11 @@ export async function deleteMe(req, res, next) {
 
     await Promise.all([
       User.findByIdAndDelete(req.user.id),
-      MealPlan.deleteOne({ userId: req.user.id }),
+      MealPlan.deleteOne({ user: req.user.id }),
       Recipe.deleteMany({ author: req.user.id }),
     ]);
 
-    return res.status(200).json(
-      successJson({
-        _id: user._id,
-        message: "Tài khoản đã được xóa vĩnh viễn",
-      }),
-    );
+    return res.status(200).json(successJson("Tài khoản đã được xóa vĩnh viễn"));
   } catch (error) {
     next(error);
   }
@@ -259,7 +260,7 @@ export async function updateFavorites(req, res, next) {
   try {
     const recipeId = req.body?.recipeId;
     if (!recipeId) {
-      return res.status(400).json(errJson("Thiếu recipeId"));
+      return res.status(400).json(errJson("Thiếu recipe"));
     }
 
     const recipeExists = await Recipe.exists({
@@ -300,34 +301,22 @@ export async function updateFavorites(req, res, next) {
 
 export async function getMealPlan(req, res, next) {
   try {
-    let mealPlan = await MealPlan.findOne({ userId: req.user.id }).lean();
+    let mealPlan = await MealPlan.findOne({ user: req.user.id });
 
     if (!mealPlan) {
-      const created = await MealPlan.create({ userId: req.user.id });
-      mealPlan = created.toObject();
+      mealPlan = await MealPlan.create({ user: req.user.id });
     }
 
-    return res
-      .status(200)
-      .json(
-        successJson({ days: mealPlan.days, createdAt: mealPlan.createdAt }),
-      );
+    await mealPlan.populate(POPULATE_PATHS);
+    const { days, createdAt, updatedAt } = mealPlan.toObject();
+
+    return res.status(200).json(successJson({ days, createdAt, updatedAt }));
   } catch (error) {
     next(error);
   }
 }
 
-const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
-const MEALS = ["breakfast", "lunch", "dinner"];
-
-const POPULATE_PATHS = DAYS.flatMap((day) =>
-  MEALS.map((meal) => ({
-    path: `days.${day}.${meal}`,
-    select: "title image cookingTime ingredients",
-  })),
-);
-
-export async function saveMealPlan(req, res, next) {
+export async function updateMealPlan(req, res, next) {
   try {
     const days = req.body?.days;
     if (!days || typeof days !== "object") {
@@ -344,8 +333,8 @@ export async function saveMealPlan(req, res, next) {
     }
 
     const updatedPlan = await MealPlan.findOneAndUpdate(
-      { userId: req.user.id },
-      { userId: req.user.id, days: sanitizedDays },
+      { user: req.user.id },
+      { user: req.user.id, days: sanitizedDays },
       {
         returnDocument: "after",
         upsert: true,
@@ -355,7 +344,13 @@ export async function saveMealPlan(req, res, next) {
       .populate(POPULATE_PATHS)
       .lean();
 
-    return res.status(200).json(successJson(updatedPlan.days));
+    return res.status(200).json(
+      successJson({
+        days: updatedPlan.days,
+        createdAt: updatedPlan.createdAt,
+        updatedAt: updatedPlan.updatedAt,
+      }),
+    );
   } catch (error) {
     next(error);
   }

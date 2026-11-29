@@ -14,8 +14,10 @@ const router = express.Router();
 router.get("/", getAllCategories);
 router.get("/:id", getCategoryById);
 
-router.post("/", verifyToken, checkAdmin, createCategory);
-router.put("/:id", verifyToken, checkAdmin, updateCategory);
-router.delete("/:id", verifyToken, checkAdmin, deleteCategory);
+router.use(verifyToken(true), checkAdmin);
+
+router.post("/", createCategory);
+router.put("/:id", updateCategory);
+router.delete("/:id", deleteCategory);
 
 export default router;

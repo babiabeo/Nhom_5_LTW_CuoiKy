@@ -1,28 +1,47 @@
+import User from "../models/User.js";
+
 import { errJson } from "../utils/json.js";
 import { verifyJwtToken } from "../utils/jwt.js";
 
-export async function verifyToken(req, res, next) {
-  try {
+export function verifyToken(required) {
+  return async (req, res, next) => {
     const authHeader = req.headers.authorization;
-
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return res
-        .status(401)
-        .json(errJson("Không tìm thấy token xác thực. Vui lòng đăng nhập."));
+      return required
+        ? res
+            .status(401)
+            .json(errJson("Không tìm thấy token xác thực. Vui lòng đăng nhập."))
+        : next();
     }
 
-    const token = authHeader.split(" ")[1];
-    const payload = await verifyJwtToken(token);
+    try {
+      const token = authHeader.split(" ")[1];
+      const payload = await verifyJwtToken(token);
 
-    req.user = {
-      id: payload.id,
-      role: payload.role,
-    };
+      const user = await User.findById(payload.id).select("_id role").lean();
+      if (!user) {
+        return required
+          ? res
+              .status(401)
+              .json(errJson("Tài khoản không tồn tại hoặc đã bị xóa."))
+          : next();
+      }
 
-    next();
-  } catch (error) {
-    return res.status(401).json(errJson("Token không hợp lệ hoặc đã hết hạn."));
-  }
+      req.user = {
+        id: user._id.toString(),
+        role: user.role,
+      };
+
+      next();
+    } catch (_err) {
+      if (required) {
+        return res
+          .status(401)
+          .json(errJson("Token không hợp lệ hoặc đã hết hạn."));
+      }
+      return next();
+    }
+  };
 }
 
 export function checkAdmin(req, res, next) {
