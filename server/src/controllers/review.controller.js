@@ -38,7 +38,7 @@ export async function getRecipeReviews(req, res, next) {
     }
 
     const filter = { recipeId: id };
-    if (req.query.includeHidden !== "true") {
+    if (req.user?.role !== "admin" || req.query.includeHidden !== "true") {
       filter.isHidden = false;
     }
 
@@ -73,6 +73,14 @@ export async function createRecipeReview(req, res, next) {
       return res
         .status(403)
         .json(errJson("Bạn không thể tự đánh giá công thức của chính mình"));
+    }
+
+    const oldReview = await Review.findOne({
+      recipeId: id,
+      userId: req.user.id,
+    }).lean();
+    if (oldReview) {
+      return res.status(409).json(errJson("Bạn đã từng đánh giá món ăn này"));
     }
 
     const numRating = Number(rating);

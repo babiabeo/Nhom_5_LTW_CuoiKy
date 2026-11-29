@@ -89,6 +89,7 @@ export async function getAllRecipes(req, res, next) {
       Recipe.find(filter)
         .populate("author", "name role")
         .populate("category", "name slug")
+        .select("-ingredients -steps")
         .sort(sortOption)
         .skip(skip)
         .limit(limitNum)
@@ -149,102 +150,7 @@ export async function getSuggestedRecipes(req, res, next) {
           "ingredients.name": { $in: regexList },
         },
       },
-      {
-        $addFields: {
-          matchedIngredients: {
-            $map: {
-              input: {
-                $filter: {
-                  input: "$ingredients",
-                  as: "ing",
-                  cond: {
-                    $anyElementTrue: {
-                      $map: {
-                        input: escapedIngredients,
-                        as: "uIng",
-                        in: {
-                          $regexMatch: {
-                            input: "$$ing.name",
-                            regex: "$$uIng",
-                            options: "i",
-                          },
-                        },
-                      },
-                    },
-                  },
-                },
-              },
-              as: "m",
-              in: "$$m.name",
-            },
-          },
-          missingIngredients: {
-            $map: {
-              input: {
-                $filter: {
-                  input: "$ingredients",
-                  as: "ing",
-                  cond: {
-                    $not: {
-                      $anyElementTrue: {
-                        $map: {
-                          input: escapedIngredients,
-                          as: "uIng",
-                          in: {
-                            $regexMatch: {
-                              input: "$$ing.name",
-                              regex: "$$uIng",
-                              options: "i",
-                            },
-                          },
-                        },
-                      },
-                    },
-                  },
-                },
-              },
-              as: "miss",
-              in: "$$miss.name",
-            },
-          },
-          totalIngredients: { $size: { $ifNull: ["$ingredients", []] } },
-        },
-      },
-      {
-        $addFields: {
-          matchedCount: { $size: "$matchedIngredients" },
-          missingCount: { $size: "$missingIngredients" },
-          matchPercentage: {
-            $cond: [
-              { $gt: ["$totalIngredients", 0] },
-              {
-                $round: [
-                  {
-                    $multiply: [
-                      {
-                        $divide: [
-                          { $size: "$matchedIngredients" },
-                          "$totalIngredients",
-                        ],
-                      },
-                      100,
-                    ],
-                  },
-                  0,
-                ],
-              },
-              0,
-            ],
-          },
-        },
-      },
-      {
-        $sort: {
-          matchedCount: -1,
-          matchPercentage: -1,
-          averageRating: -1,
-        },
-      },
+      { $sort: { averageRating: -1 } },
       { $limit: limit },
       {
         $lookup: {
@@ -277,11 +183,6 @@ export async function getSuggestedRecipes(req, res, next) {
           reviewCount: 1,
           author: 1,
           category: 1,
-          matchedCount: 1,
-          totalIngredients: 1,
-          matchPercentage: 1,
-          matchedIngredients: 1,
-          missingIngredients: 1,
         },
       },
     ]);
@@ -301,6 +202,13 @@ export async function getRecipe(req, res, next) {
   try {
     const recipe = await Recipe.findById(req.params.id).lean();
     if (!recipe) {
+      return res.status(404).json(errJson("Không tìm thấy món nào"));
+    }
+
+    const isOwner = req.user?.id && recipe.author?.toString() === req.user.id;
+    const isAdmin = req.user?.role === "admin";
+
+    if (recipe.status !== "approved" && !isOwner && !isAdmin) {
       return res.status(404).json(errJson("Không tìm thấy món nào"));
     }
 

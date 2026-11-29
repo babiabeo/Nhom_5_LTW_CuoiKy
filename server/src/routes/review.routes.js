@@ -11,14 +11,16 @@ import {
 
 const router = express.Router({ mergeParams: true });
 
-router.get("/", getRecipeReviews);
-router.post("/", verifyToken, createRecipeReview);
+router.get("/", verifyToken(false), getRecipeReviews);
+
+router.use(verifyToken(true));
+
+router.post("/", createRecipeReview);
 router.patch(
   "/:reviewId",
-  verifyToken,
   checkAdmin,
   toggleReviewVisibility,
 );
-router.delete("/:reviewId", verifyToken, deleteRecipeReview);
+router.delete("/:reviewId", deleteRecipeReview);
 
 export default router;

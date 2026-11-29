@@ -18,20 +18,19 @@ import reviewRoutes from "./review.routes.js";
 const router = express.Router();
 
 router.use("/:id/reviews", reviewRoutes);
-
-router.get("/", getAllRecipes);
-router.post("/", verifyToken, uploadImage.single("recipe_image"), createRecipe);
-
+router.get("/", verifyToken(false), getAllRecipes);
 router.get("/suggest", getSuggestedRecipes);
+router.get("/:id", verifyToken(false), getRecipe);
 
-router.get("/:id", getRecipe);
+router.use(verifyToken(true));
+
+router.post("/", uploadImage.single("recipe_image"), createRecipe);
 router.patch(
   "/:id",
-  verifyToken,
   uploadImage.single("recipe_image"),
   updateRecipe,
 );
-router.patch("/:id/status", verifyToken, checkAdmin, updateRecipeStatus);
-router.delete("/:id", verifyToken, deleteRecipe);
+router.patch("/:id/status", checkAdmin, updateRecipeStatus);
+router.delete("/:id", deleteRecipe);
 
 export default router;
