@@ -18,12 +18,32 @@ export async function getAllRecipes(req, res, next) {
       difficulty,
       minRating,
       maxTime,
+      status,
+      author,
       sort = "newest",
       page = 1,
       limit = 10,
     } = req.query;
 
-    const filter = { status: "approved" };
+    const filter = {};
+    const isAdmin = req.user?.role === "admin";
+
+    if (author) {
+      if (!mongoose.Types.ObjectId.isValid(author)) {
+        return res.status(400).json(errJson("ID tác giả không hợp lệ"));
+      }
+      filter.author = author;
+    }
+
+    const canSeeAll = isAdmin || (author && author === req.user?.id);
+    if (!canSeeAll) {
+      filter.status = "approved";
+    } else if (status && status !== "all") {
+      if (!["pending", "approved", "rejected"].includes(status)) {
+        return res.status(400).json(errJson("Trạng thái không hợp lệ"));
+      }
+      filter.status = status;
+    }
 
     if (search?.trim()) {
       const escapedSearch = search
@@ -74,7 +94,7 @@ export async function getAllRecipes(req, res, next) {
 
     let sortOption = { createdAt: -1 };
     if (sort === "rating") {
-      sortOption = { averageRating: -1, ratingsCount: -1, createdAt: -1 };
+      sortOption = { averageRating: -1, reviewCount: -1, createdAt: -1 };
     } else if (sort === "oldest") {
       sortOption = { createdAt: 1 };
     } else if (sort === "quickest") {
@@ -137,60 +157,97 @@ export async function getSuggestedRecipes(req, res, next) {
         .json(errJson("Danh sách nguyên liệu không hợp lệ"));
     }
 
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const limit = Math.min(30, Math.max(1, Number(req.query.limit) || 12));
+    const skip = (page - 1) * limit;
+
     const escapedIngredients = userIngredients.map((ing) =>
       ing.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
     );
     const regexList = escapedIngredients.map((ing) => new RegExp(ing, "i"));
+    const matchStage = {
+      status: "approved",
+      "ingredients.name": { $in: regexList },
+    };
 
-    const recipes = await Recipe.aggregate([
-      {
-        $match: {
-          status: "approved",
-          "ingredients.name": { $in: regexList },
+    const matchCountExpr = escaped.map((ing) => ({
+      $cond: [
+        {
+          $anyElementTrue: {
+            $map: {
+              input: "$ingredients",
+              as: "i",
+              in: {
+                $regexMatch: { input: "$$i.name", regex: ing, options: "i" },
+              },
+            },
+          },
         },
-      },
-      { $sort: { averageRating: -1 } },
-      { $limit: limit },
-      {
-        $lookup: {
-          from: "users",
-          localField: "author",
-          foreignField: "_id",
-          pipeline: [{ $project: { name: 1 } }],
-          as: "author",
+        1,
+        0,
+      ],
+    }));
+
+    const [recipes, total] = await Promise.all([
+      Recipe.aggregate([
+        { $match: matchStage },
+        {
+          $addFields: {
+            matchCount: { $add: matchCountExpr },
+            totalIngredients: { $size: "$ingredients" },
+          },
         },
-      },
-      { $unwind: { path: "$author", preserveNullAndEmptyArrays: true } },
-      {
-        $lookup: {
-          from: "categories",
-          localField: "category",
-          foreignField: "_id",
-          pipeline: [{ $project: { name: 1, slug: 1 } }],
-          as: "category",
+        { $sort: { matchCount: -1, averageRating: -1, createdAt: -1 } },
+        { $skip: skip },
+        { $limit: limit },
+        {
+          $lookup: {
+            from: "users",
+            localField: "author",
+            foreignField: "_id",
+            pipeline: [{ $project: { name: 1 } }],
+            as: "author",
+          },
         },
-      },
-      { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
-      {
-        $project: {
-          title: 1,
-          description: 1,
-          imageUrl: 1,
-          cookingTime: 1,
-          difficulty: 1,
-          averageRating: 1,
-          reviewCount: 1,
-          author: 1,
-          category: 1,
+        { $unwind: { path: "$author", preserveNullAndEmptyArrays: true } },
+        {
+          $lookup: {
+            from: "categories",
+            localField: "category",
+            foreignField: "_id",
+            pipeline: [{ $project: { name: 1, slug: 1 } }],
+            as: "category",
+          },
         },
-      },
+        { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
+        {
+          $project: {
+            title: 1,
+            description: 1,
+            imageUrl: 1,
+            cookingTime: 1,
+            difficulty: 1,
+            averageRating: 1,
+            reviewCount: 1,
+            author: 1,
+            category: 1,
+            matchCount: 1,
+            totalIngredients: 1,
+          },
+        },
+      ]),
+      Recipe.countDocuments(matchStage),
     ]);
 
     return res.status(200).json(
       successJson({
-        total: recipes.length,
         recipes,
+        pagination: {
+          total,
+          page,
+          limit,
+          totalPages: Math.ceil(total / limit),
+        },
       }),
     );
   } catch (error) {
@@ -200,12 +257,15 @@ export async function getSuggestedRecipes(req, res, next) {
 
 export async function getRecipe(req, res, next) {
   try {
-    const recipe = await Recipe.findById(req.params.id).lean();
+    const recipe = await Recipe.findById(req.params.id)
+      .populate("author", "name role")
+      .populate("category", "name slug")
+      .lean();
     if (!recipe) {
       return res.status(404).json(errJson("Không tìm thấy món nào"));
     }
 
-    const isOwner = req.user?.id && recipe.author?.toString() === req.user.id;
+    const isOwner = req.user?.id && recipe.author?._id?.toString() === req.user.id;
     const isAdmin = req.user?.role === "admin";
 
     if (recipe.status !== "approved" && !isOwner && !isAdmin) {
@@ -308,7 +368,7 @@ export async function updateRecipe(req, res, next) {
     }
 
     const isAuthor = recipe.author.toString() === req.user.id;
-    const isAdmin = req.user.role === "admin";
+    const isAdmin = req.user?.role === "admin";
     if (!isAuthor && !isAdmin) {
       return res
         .status(403)
@@ -338,7 +398,7 @@ export async function updateRecipe(req, res, next) {
     }
 
     if (ingredients !== undefined) {
-      const parsedIngredients = parseJsonField(ingredients);
+      const parsedIngredients = parseJson(ingredients);
       if (!Array.isArray(parsedIngredients)) {
         return res
           .status(400)
@@ -348,7 +408,7 @@ export async function updateRecipe(req, res, next) {
     }
 
     if (steps !== undefined) {
-      const parsedSteps = parseJsonField(steps);
+      const parsedSteps = parseJson(steps);
       if (!Array.isArray(parsedSteps)) {
         return res
           .status(400)

@@ -1,10 +1,21 @@
 import bcrypt from "bcryptjs";
+import mongoose from "mongoose";
 
 import User from "../models/User.js";
 import MealPlan from "../models/MealPlan.js";
 import Recipe from "../models/Recipe.js";
 
 import { errJson, successJson } from "../utils/json.js";
+
+const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+const MEALS = ["breakfast", "lunch", "dinner"];
+
+const POPULATE_PATHS = DAYS.flatMap((day) =>
+  MEALS.map((meal) => ({
+    path: `days.${day}.${meal}`,
+    select: "title imageUrl cookingTime ingredients",
+  })),
+);
 
 export async function getAllUsers(req, res, next) {
   try {
@@ -300,32 +311,20 @@ export async function updateFavorites(req, res, next) {
 
 export async function getMealPlan(req, res, next) {
   try {
-    let mealPlan = await MealPlan.findOne({ userId: req.user.id }).lean();
+    let mealPlan = await MealPlan.findOne({ userId: req.user.id });
 
     if (!mealPlan) {
-      const created = await MealPlan.create({ userId: req.user.id });
-      mealPlan = created.toObject();
+      mealPlan = await MealPlan.create({ userId: req.user.id });
     }
 
-    return res
-      .status(200)
-      .json(
-        successJson({ days: mealPlan.days, createdAt: mealPlan.createdAt }),
-      );
+    await mealPlan.populate(POPULATE_PATHS);
+    const { days, createdAt } = mealPlan.toObject();
+
+    return res.status(200).json(successJson({ days, createdAt }));
   } catch (error) {
     next(error);
   }
 }
-
-const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
-const MEALS = ["breakfast", "lunch", "dinner"];
-
-const POPULATE_PATHS = DAYS.flatMap((day) =>
-  MEALS.map((meal) => ({
-    path: `days.${day}.${meal}`,
-    select: "title image cookingTime ingredients",
-  })),
-);
 
 export async function saveMealPlan(req, res, next) {
   try {
@@ -355,7 +354,12 @@ export async function saveMealPlan(req, res, next) {
       .populate(POPULATE_PATHS)
       .lean();
 
-    return res.status(200).json(successJson(updatedPlan.days));
+    return res.status(200).json(
+      successJson({
+        days: updatedPlan.days,
+        updatedAt: updatedPlan.updatedAt,
+      }),
+    );
   } catch (error) {
     next(error);
   }
