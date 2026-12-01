@@ -205,7 +205,7 @@ export async function getSuggestedRecipes(req, res, next) {
             from: "users",
             localField: "author",
             foreignField: "_id",
-            pipeline: [{ $project: { name: 1 } }],
+            pipeline: [{ $project: { name: 1, role: 1 } }],
             as: "author",
           },
         },
@@ -333,7 +333,7 @@ export async function createRecipe(req, res, next) {
     });
 
     await newRecipe.populate([
-      { path: "author", select: "name" },
+      { path: "author", select: "name role" },
       { path: "category", select: "name slug" },
     ]);
 
@@ -435,7 +435,7 @@ export async function updateRecipe(req, res, next) {
     }
 
     await recipe.populate([
-      { path: "author", select: "name" },
+      { path: "author", select: "name role" },
       { path: "category", select: "name slug" },
     ]);
 
@@ -520,7 +520,7 @@ export async function updateRecipeStatus(req, res, next) {
       { $set: { status } },
       { returnDocument: "after", runValidators: true },
     )
-      .populate("author", "name email")
+      .populate("author", "name role")
       .populate("category", "name slug")
       .lean();
 
