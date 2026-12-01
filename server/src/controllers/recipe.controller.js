@@ -170,7 +170,7 @@ export async function getSuggestedRecipes(req, res, next) {
       "ingredients.name": { $in: regexList },
     };
 
-    const matchCountExpr = escaped.map((ing) => ({
+    const matchCountExpr = escapedIngredients.map((ing) => ({
       $cond: [
         {
           $anyElementTrue: {

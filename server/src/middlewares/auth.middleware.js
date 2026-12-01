@@ -22,7 +22,7 @@ export function verifyToken(required) {
       };
 
       next();
-    } catch (error) {
+    } catch (_err) {
       if (required) {
         return res
           .status(401)
