@@ -258,13 +258,13 @@ export async function getFavorites(req, res, next) {
 
 export async function updateFavorites(req, res, next) {
   try {
-    const recipe = req.body?.recipe;
-    if (!recipe) {
+    const recipeId = req.body?.recipeId;
+    if (!recipeId) {
       return res.status(400).json(errJson("Thiếu recipe"));
     }
 
     const recipeExists = await Recipe.exists({
-      _id: recipe,
+      _id: recipeId,
       status: "approved",
     });
     if (!recipeExists) {
@@ -273,12 +273,12 @@ export async function updateFavorites(req, res, next) {
 
     const user = await User.findById(req.user.id).select("favorites").lean();
     const isAlreadyFavorite = user.favorites.some(
-      (id) => id.toString() === recipe,
+      (id) => id.toString() === recipeId,
     );
 
     const updateOperator = isAlreadyFavorite
-      ? { $pull: { favorites: recipe } }
-      : { $addToSet: { favorites: recipe } };
+      ? { $pull: { favorites: recipeId } }
+      : { $addToSet: { favorites: recipeId } };
 
     const updatedUser = await User.findByIdAndUpdate(
       req.user.id,
