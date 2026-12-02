@@ -154,12 +154,7 @@ export async function deleteCategory(req, res, next) {
       return res.status(404).json(errJson("Không tìm thấy danh mục"));
     }
 
-    return res.status(200).json(
-      successJson({
-        _id: deletedCategory._id,
-        message: "Đã xóa danh mục thành công",
-      }),
-    );
+    return res.status(200).json(successJson("Đã xoá thành công."));
   } catch (error) {
     next(error);
   }

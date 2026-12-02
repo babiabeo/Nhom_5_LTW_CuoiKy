@@ -4,17 +4,17 @@ import Review from "../models/Review.js";
 import Recipe from "../models/Recipe.js";
 import { successJson, errJson } from "../utils/json.js";
 
-async function recalculateRecipeRating(recipeId) {
+async function recalculateRecipeRating(recipe) {
   const stats = await Review.aggregate([
     {
       $match: {
-        recipeId: new mongoose.Types.ObjectId(recipeId),
+        recipe: new mongoose.Types.ObjectId(recipe),
         isHidden: false,
       },
     },
     {
       $group: {
-        _id: "$recipeId",
+        _id: "$recipe",
         reviewCount: { $sum: 1 },
         averageRating: { $avg: "$rating" },
       },
@@ -25,7 +25,7 @@ async function recalculateRecipeRating(recipeId) {
   const averageRating =
     stats.length > 0 ? Math.round(stats[0].averageRating * 10) / 10 : 0;
 
-  await Recipe.findByIdAndUpdate(recipeId, {
+  await Recipe.findByIdAndUpdate(recipe, {
     $set: { reviewCount, averageRating },
   });
 }
@@ -37,13 +37,13 @@ export async function getRecipeReviews(req, res, next) {
       return res.status(400).json(errJson("ID công thức không hợp lệ"));
     }
 
-    const filter = { recipeId: id };
+    const filter = { recipe: id };
     if (req.user?.role !== "admin" || req.query.includeHidden !== "true") {
       filter.isHidden = false;
     }
 
     const reviews = await Review.find(filter)
-      .populate("userId", "name")
+      .populate("user", "name role")
       .sort({ createdAt: -1 })
       .lean();
 
@@ -76,8 +76,8 @@ export async function createRecipeReview(req, res, next) {
     }
 
     const oldReview = await Review.findOne({
-      recipeId: id,
-      userId: req.user.id,
+      recipe: id,
+      user: req.user.id,
     }).lean();
     if (oldReview) {
       return res.status(409).json(errJson("Bạn đã từng đánh giá món ăn này"));
@@ -91,14 +91,14 @@ export async function createRecipeReview(req, res, next) {
     }
 
     const newReview = await Review.create({
-      recipeId: id,
-      userId: req.user.id,
+      recipe: id,
+      user: req.user.id,
       rating: numRating,
       comment: comment ? String(comment).trim() : "",
     });
 
     await recalculateRecipeRating(id);
-    await newReview.populate("userId", "name");
+    await newReview.populate("user", "name role");
 
     return res.status(201).json(successJson(newReview));
   } catch (error) {
@@ -126,7 +126,7 @@ export async function toggleReviewVisibility(req, res, next) {
       return res.status(400).json(errJson("ID không hợp lệ"));
     }
 
-    const review = await Review.findOne({ _id: reviewId, recipeId: id });
+    const review = await Review.findOne({ _id: reviewId, recipe: id });
     if (!review) {
       return res.status(404).json(errJson("Không tìm thấy đánh giá"));
     }
@@ -138,7 +138,7 @@ export async function toggleReviewVisibility(req, res, next) {
     await review.save();
 
     await recalculateRecipeRating(id);
-    await review.populate("userId", "name");
+    await review.populate("user", "name role");
 
     return res.status(200).json(successJson(review));
   } catch (error) {
@@ -157,12 +157,12 @@ export async function deleteRecipeReview(req, res, next) {
       return res.status(400).json(errJson("ID không hợp lệ"));
     }
 
-    const review = await Review.findOne({ _id: reviewId, recipeId: id });
+    const review = await Review.findOne({ _id: reviewId, recipe: id });
     if (!review) {
       return res.status(404).json(errJson("Không tìm thấy đánh giá"));
     }
 
-    if (review.userId.toString() !== req.user.id) {
+    if (review.user.toString() !== req.user.id) {
       return res
         .status(403)
         .json(errJson("Bạn không có quyền xóa đánh giá này"));
@@ -171,12 +171,7 @@ export async function deleteRecipeReview(req, res, next) {
     await Review.findByIdAndDelete(reviewId);
     await recalculateRecipeRating(id);
 
-    return res.status(200).json(
-      successJson({
-        _id: review._id,
-        message: "Đã xóa đánh giá thành công",
-      }),
-    );
+    return res.status(200).json(successJson("Đã xoá thành công."));
   } catch (error) {
     next(error);
   }

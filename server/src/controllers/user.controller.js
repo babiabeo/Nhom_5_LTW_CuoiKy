@@ -137,16 +137,11 @@ export async function deleteUser(req, res, next) {
     }
 
     await Promise.all([
-      MealPlan.deleteOne({ userId: id }),
+      MealPlan.deleteOne({ user: id }),
       Recipe.deleteMany({ author: id }),
     ]);
 
-    return res.status(200).json(
-      successJson({
-        _id: deletedUser._id,
-        message: "Đã xóa người dùng thành công",
-      }),
-    );
+    return res.status(200).json(successJson("Đã xoá thành công."));
   } catch (error) {
     next(error);
   }
@@ -226,16 +221,11 @@ export async function deleteMe(req, res, next) {
 
     await Promise.all([
       User.findByIdAndDelete(req.user.id),
-      MealPlan.deleteOne({ userId: req.user.id }),
+      MealPlan.deleteOne({ user: req.user.id }),
       Recipe.deleteMany({ author: req.user.id }),
     ]);
 
-    return res.status(200).json(
-      successJson({
-        _id: user._id,
-        message: "Tài khoản đã được xóa vĩnh viễn",
-      }),
-    );
+    return res.status(200).json(successJson("Tài khoản đã được xóa vĩnh viễn"));
   } catch (error) {
     next(error);
   }
@@ -268,13 +258,13 @@ export async function getFavorites(req, res, next) {
 
 export async function updateFavorites(req, res, next) {
   try {
-    const recipeId = req.body?.recipeId;
-    if (!recipeId) {
-      return res.status(400).json(errJson("Thiếu recipeId"));
+    const recipe = req.body?.recipe;
+    if (!recipe) {
+      return res.status(400).json(errJson("Thiếu recipe"));
     }
 
     const recipeExists = await Recipe.exists({
-      _id: recipeId,
+      _id: recipe,
       status: "approved",
     });
     if (!recipeExists) {
@@ -283,12 +273,12 @@ export async function updateFavorites(req, res, next) {
 
     const user = await User.findById(req.user.id).select("favorites").lean();
     const isAlreadyFavorite = user.favorites.some(
-      (id) => id.toString() === recipeId,
+      (id) => id.toString() === recipe,
     );
 
     const updateOperator = isAlreadyFavorite
-      ? { $pull: { favorites: recipeId } }
-      : { $addToSet: { favorites: recipeId } };
+      ? { $pull: { favorites: recipe } }
+      : { $addToSet: { favorites: recipe } };
 
     const updatedUser = await User.findByIdAndUpdate(
       req.user.id,
@@ -311,10 +301,10 @@ export async function updateFavorites(req, res, next) {
 
 export async function getMealPlan(req, res, next) {
   try {
-    let mealPlan = await MealPlan.findOne({ userId: req.user.id });
+    let mealPlan = await MealPlan.findOne({ user: req.user.id });
 
     if (!mealPlan) {
-      mealPlan = await MealPlan.create({ userId: req.user.id });
+      mealPlan = await MealPlan.create({ user: req.user.id });
     }
 
     await mealPlan.populate(POPULATE_PATHS);
@@ -343,8 +333,8 @@ export async function saveMealPlan(req, res, next) {
     }
 
     const updatedPlan = await MealPlan.findOneAndUpdate(
-      { userId: req.user.id },
-      { userId: req.user.id, days: sanitizedDays },
+      { user: req.user.id },
+      { user: req.user.id, days: sanitizedDays },
       {
         returnDocument: "after",
         upsert: true,

@@ -480,19 +480,14 @@ export async function deleteRecipe(req, res, next) {
     await Promise.all([
       Recipe.findByIdAndDelete(id),
       User.updateMany({ favorites: id }, { $pull: { favorites: id } }),
-      Review.deleteMany({ recipeId: id }),
+      Review.deleteMany({ recipe: id }),
     ]);
 
     if (recipe.imageUrl) {
       deleteCloudinaryImage(recipe.imageUrl);
     }
 
-    return res.status(200).json(
-      successJson({
-        _id: recipe._id,
-        message: "Đã xóa công thức thành công",
-      }),
-    );
+    return res.status(200).json(successJson("Đã xoá thành công."));
   } catch (error) {
     next(error);
   }
