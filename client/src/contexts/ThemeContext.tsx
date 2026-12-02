@@ -1,11 +1,10 @@
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
-  useState,
   type ReactNode,
 } from "react";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
 
 export type Theme = "light" | "dark";
 
@@ -18,10 +17,14 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("light");
-  const toggleTheme = useCallback(() => {
-    setTheme((currentTheme) => (currentTheme === "light" ? "dark" : "light"));
-  }, []);
+  const [storedTheme, setStoredTheme] = useLocalStorage<Theme>("theme", "light");
+  const theme: Theme = storedTheme === "dark" ? "dark" : "light";
+  const setTheme = (nextTheme: Theme) => setStoredTheme(nextTheme);
+  const toggleTheme = () => {
+    setStoredTheme((currentTheme) =>
+      currentTheme === "light" ? "dark" : "light",
+    );
+  };
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -44,5 +47,4 @@ function useTheme() {
   return context;
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
 export { ThemeProvider, useTheme };

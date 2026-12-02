@@ -7,10 +7,6 @@ export const socialRoutes: RouteObject[] = [
     element: <PagePlaceholder title="Công thức yêu thích" />,
   },
   {
-    path: "/profile",
-    element: <PagePlaceholder title="Hồ sơ cá nhân" />,
-  },
-  {
     path: "/users/:id",
     element: <PagePlaceholder title="Hồ sơ người dùng" />,
   },
