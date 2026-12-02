@@ -2,6 +2,7 @@ import { Provider } from "react-redux";
 import { RouterProvider } from "react-router";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { FavoritesProvider } from "@/features/social/FavoritesContext";
 import { router } from "@/app/router";
 import { store } from "@/app/store";
 
@@ -10,7 +11,9 @@ export default function App() {
     <Provider store={store}>
       <AuthProvider>
         <ThemeProvider>
-          <RouterProvider router={router} />
+          <FavoritesProvider>
+            <RouterProvider router={router} />
+          </FavoritesProvider>
         </ThemeProvider>
       </AuthProvider>
     </Provider>
