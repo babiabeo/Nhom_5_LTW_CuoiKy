@@ -4,7 +4,6 @@ import {
   createRecipe,
   getAllRecipes,
   getRecipe,
-  getSuggestedRecipes,
   updateRecipe,
   deleteRecipe,
   updateRecipeStatus,
