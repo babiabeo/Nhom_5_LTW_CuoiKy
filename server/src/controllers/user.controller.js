@@ -128,7 +128,7 @@ export async function deleteUser(req, res, next) {
     if (id === req.user.id) {
       return res
         .status(400)
-        .json(errJson("Không thể tự xóa tài khoản của chính mình"));
+        .json(errJson("Không thể tự xóa tài khoản của chính mình theo cách này"));
     }
 
     const deletedUser = await User.findByIdAndDelete(id).lean();
@@ -308,15 +308,15 @@ export async function getMealPlan(req, res, next) {
     }
 
     await mealPlan.populate(POPULATE_PATHS);
-    const { days, createdAt } = mealPlan.toObject();
+    const { days, createdAt, updatedAt } = mealPlan.toObject();
 
-    return res.status(200).json(successJson({ days, createdAt }));
+    return res.status(200).json(successJson({ days, createdAt, updatedAt }));
   } catch (error) {
     next(error);
   }
 }
 
-export async function saveMealPlan(req, res, next) {
+export async function updateMealPlan(req, res, next) {
   try {
     const days = req.body?.days;
     if (!days || typeof days !== "object") {
@@ -347,6 +347,7 @@ export async function saveMealPlan(req, res, next) {
     return res.status(200).json(
       successJson({
         days: updatedPlan.days,
+        createdAt: updatedPlan.createdAt,
         updatedAt: updatedPlan.updatedAt,
       }),
     );

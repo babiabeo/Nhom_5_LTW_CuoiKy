@@ -19,7 +19,6 @@ const router = express.Router();
 
 router.use("/:id/reviews", reviewRoutes);
 router.get("/", verifyToken(false), getAllRecipes);
-router.get("/suggest", getSuggestedRecipes);
 router.get("/:id", verifyToken(false), getRecipe);
 
 router.use(verifyToken(true));

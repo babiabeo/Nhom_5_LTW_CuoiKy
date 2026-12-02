@@ -7,7 +7,7 @@ import {
   getFavorites,
   updateFavorites,
   getMealPlan,
-  saveMealPlan,
+  updateMealPlan,
   getUser,
   getAllUsers,
   updateUserRole,
@@ -26,7 +26,7 @@ router.get("/me/favorites", verifyToken(true), getFavorites);
 router.patch("/me/favorites", verifyToken(true), updateFavorites);
 
 router.get("/me/meal_plan", verifyToken(true), getMealPlan);
-router.put("/me/meal_plan", verifyToken(true), saveMealPlan);
+router.put("/me/meal_plan", verifyToken(true), updateMealPlan);
 
 router.get("/:id", getUser);
 router.patch("/:id/role", verifyToken(true), checkAdmin, updateUserRole);

@@ -162,7 +162,7 @@ export async function deleteRecipeReview(req, res, next) {
       return res.status(404).json(errJson("Không tìm thấy đánh giá"));
     }
 
-    if (review.user.toString() !== req.user.id) {
+    if (req.user.role !== "admin" && review.user?.toString() !== req.user.id) {
       return res
         .status(403)
         .json(errJson("Bạn không có quyền xóa đánh giá này"));

@@ -1,3 +1,5 @@
+import User from "../models/User.js";
+
 import { errJson } from "../utils/json.js";
 import { verifyJwtToken } from "../utils/jwt.js";
 
@@ -16,9 +18,18 @@ export function verifyToken(required) {
       const token = authHeader.split(" ")[1];
       const payload = await verifyJwtToken(token);
 
+      const user = await User.findById(payload.id).select("_id role").lean();
+      if (!user) {
+        return required
+          ? res
+              .status(401)
+              .json(errJson("Tài khoản không tồn tại hoặc đã bị xóa."))
+          : next();
+      }
+
       req.user = {
-        id: payload.id,
-        role: payload.role,
+        id: user._id.toString(),
+        role: user.role,
       };
 
       next();
