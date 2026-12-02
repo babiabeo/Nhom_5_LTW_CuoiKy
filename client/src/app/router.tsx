@@ -1,26 +1,35 @@
 import { createBrowserRouter, type RouteObject } from "react-router";
-import { authLayoutRoutes } from "@/features/auth-layout/routes";
+import {
+  adminRoutes,
+  authPageRoutes,
+  profileRoutes,
+  ProtectedRoute,
+  RoleRoute,
+  NotFoundPage,
+} from "@/features/auth-layout/routes";
 import { plannerRoutes } from "@/features/planner/routes";
 import { recipeBrowseRoutes } from "@/features/recipe-browse/routes";
 import { recipeEditorRoutes } from "@/features/recipe-editor/routes";
 import { socialRoutes } from "@/features/social/routes";
-import { PagePlaceholder } from "@/components/shared/PagePlaceholder";
+import { Layout } from "@/features/auth-layout/Layout";
 
 const routes: RouteObject[] = [
-  ...recipeBrowseRoutes,
-  ...authLayoutRoutes,
-  ...plannerRoutes,
-  ...recipeEditorRoutes,
-  ...socialRoutes,
+  ...authPageRoutes,
   {
-    path: "*",
-    element: (
-      <PagePlaceholder
-        title="Không tìm thấy trang"
-        description="Đường dẫn này không tồn tại."
-      />
-    ),
+    path: "/",
+    element: <Layout />,
+    children: [
+      ...recipeBrowseRoutes,
+      ...plannerRoutes,
+      ...recipeEditorRoutes,
+      ...socialRoutes,
+      ...profileRoutes,
+    ],
   },
+  ...adminRoutes,
+  { path: "*", element: <NotFoundPage /> },
 ];
 
 export const router = createBrowserRouter(routes);
+
+export { ProtectedRoute, RoleRoute };

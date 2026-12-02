@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { FavoritesProvider } from "@/features/social/FavoritesContext";
 import { router } from "@/app/router";
 import { store } from "@/app/store";
+import { Toaster } from "@/components/ui/sonner";
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
         <ThemeProvider>
           <FavoritesProvider>
             <RouterProvider router={router} />
+            <Toaster />
           </FavoritesProvider>
         </ThemeProvider>
       </AuthProvider>
