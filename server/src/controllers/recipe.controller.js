@@ -109,7 +109,7 @@ export async function getAllRecipes(req, res, next) {
       Recipe.find(filter)
         .populate("author", "name role")
         .populate("category", "name slug")
-        .select("-ingredients -steps")
+        .select("-ingredients -steps -createdAt -updatedAt")
         .sort(sortOption)
         .skip(skip)
         .limit(limitNum)
@@ -265,7 +265,8 @@ export async function getRecipe(req, res, next) {
       return res.status(404).json(errJson("Không tìm thấy món nào"));
     }
 
-    const isOwner = req.user?.id && recipe.author?._id?.toString() === req.user.id;
+    const isOwner =
+      req.user?.id && recipe.author?._id?.toString() === req.user.id;
     const isAdmin = req.user?.role === "admin";
 
     if (recipe.status !== "approved" && !isOwner && !isAdmin) {
