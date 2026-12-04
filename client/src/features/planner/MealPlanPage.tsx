@@ -12,8 +12,7 @@ import {
   type MealKey,
 } from "./mealPlanSlice";
 import { MealSlot } from "./components/MealSlot";
-import { RecipePicker } from "./components/RecipePicker";
-import { useRecipeSearch } from "./hooks/useRecipeSearch";
+import { RecipePickerDialog } from "./components/RecipePickerDialog";
 
 function MealPlanPage() {
   const dispatch = useDispatch<AppDispatch>();
@@ -21,7 +20,6 @@ function MealPlanPage() {
   const [target, setTarget] = useState<{ day: DayKey; meal: MealKey } | null>(
     null,
   );
-  const recipeSearch = useRecipeSearch(Boolean(target));
 
   if (!plan) return null;
 
@@ -29,11 +27,6 @@ function MealPlanPage() {
     const update = toMealPlanUpdate(plan);
     update[day][meal] = recipeId;
     dispatch(saveMealPlan(update));
-  };
-
-  const openPicker = (day: DayKey, meal: MealKey) => {
-    if (!target) recipeSearch.reset();
-    setTarget({ day, meal });
   };
 
   return (
@@ -58,7 +51,7 @@ function MealPlanPage() {
                   <td key={meal} className="border p-2 align-top">
                     <MealSlot
                       recipe={plan.days[day][meal]}
-                      onChoose={() => openPicker(day, meal)}
+                      onChoose={() => setTarget({ day, meal })}
                       onRemove={() => saveSlot(day, meal, null)}
                     />
                   </td>
@@ -69,20 +62,10 @@ function MealPlanPage() {
         </table>
       </div>
       {target && (
-        <RecipePicker
+        <RecipePickerDialog
+          open={Boolean(target)}
           title={`Chọn món cho ${DAY_LABELS[target.day]} - ${MEAL_LABELS[target.meal]}`}
-          recipes={recipeSearch.recipes}
-          hasData={recipeSearch.hasData}
-          keyword={recipeSearch.keyword}
-          page={recipeSearch.page}
-          totalPages={recipeSearch.totalPages}
-          loading={recipeSearch.loading}
-          error={recipeSearch.error}
-          onKeywordChange={(keyword) => {
-            recipeSearch.setKeyword(keyword);
-            recipeSearch.setPage(1);
-          }}
-          onPageChange={recipeSearch.setPage}
+          selectedRecipeId={plan.days[target.day][target.meal]?._id ?? null}
           onPick={(recipeId) => {
             saveSlot(target.day, target.meal, recipeId);
             setTarget(null);

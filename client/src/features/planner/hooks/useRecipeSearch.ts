@@ -6,7 +6,6 @@ type RecipeSearchData = Awaited<ReturnType<typeof RECIPES_API.getAll>>;
 
 interface SearchResult {
   key: string;
-  session: number;
   data: RecipeSearchData | null;
   error: string | null;
 }
@@ -16,26 +15,22 @@ interface UseRecipeSearchResult {
   hasData: boolean;
   loading: boolean;
   error: string | null;
-  keyword: string;
-  page: number;
   totalPages: number;
-  setKeyword: (keyword: string) => void;
-  setPage: (page: number) => void;
-  reset: () => void;
 }
 
-function useRecipeSearch(enabled: boolean): UseRecipeSearchResult {
-  const [keyword, setKeyword] = useState("");
-  const [page, setPage] = useState(1);
-  const [searchSession, setSearchSession] = useState(0);
+function useRecipeSearch(
+  keyword: string,
+  page: number,
+  enabled: boolean,
+): UseRecipeSearchResult {
   const [settled, setSettled] = useState<SearchResult | null>(null);
-  const key = JSON.stringify([searchSession, keyword, page]);
+  const key = JSON.stringify([keyword, page]);
 
   useEffect(() => {
     if (!enabled) return undefined;
 
     const controller = new AbortController();
-    const requestKey = JSON.stringify([searchSession, keyword, page]);
+    const requestKey = JSON.stringify([keyword, page]);
 
     const loadRecipes = async () => {
       try {
@@ -46,7 +41,6 @@ function useRecipeSearch(enabled: boolean): UseRecipeSearchResult {
         if (!controller.signal.aborted) {
           setSettled({
             key: requestKey,
-            session: searchSession,
             data,
             error: null,
           });
@@ -55,9 +49,7 @@ function useRecipeSearch(enabled: boolean): UseRecipeSearchResult {
         if (controller.signal.aborted) return;
         setSettled((previous) => ({
           key: requestKey,
-          session: searchSession,
-          data:
-            previous?.session === searchSession ? previous.data : null,
+          data: previous?.data ?? null,
           error:
             requestError instanceof Error
               ? requestError.message
@@ -68,29 +60,17 @@ function useRecipeSearch(enabled: boolean): UseRecipeSearchResult {
 
     void loadRecipes();
     return () => controller.abort();
-  }, [enabled, keyword, page, searchSession]);
-
-  const reset = () => {
-    setKeyword("");
-    setPage(1);
-    setSearchSession((session) => session + 1);
-  };
+  }, [enabled, keyword, page]);
 
   const current = settled?.key === key ? settled : null;
-  const visibleData =
-    settled?.session === searchSession ? settled.data : null;
+  const visibleData = settled?.data ?? null;
 
   return {
     recipes: visibleData?.recipes ?? [],
     hasData: visibleData !== null,
     loading: enabled && current === null,
     error: current?.error ?? null,
-    keyword,
-    page,
     totalPages: visibleData?.pagination.totalPages ?? 1,
-    setKeyword,
-    setPage,
-    reset,
   };
 }
 
