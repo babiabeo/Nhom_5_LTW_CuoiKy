@@ -1,10 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-export function useCountdown() {
+function useCountdown(onFinish?: () => void) {
   const [remaining, setRemaining] = useState(0);
   const [started, setStarted] = useState(false);
+  const onFinishRef = useRef(onFinish);
   const running = started && remaining > 0;
   const finished = started && remaining === 0;
+
+  useEffect(() => {
+    onFinishRef.current = onFinish;
+  });
 
   useEffect(() => {
     if (!running) return;
@@ -14,15 +19,21 @@ export function useCountdown() {
     return () => clearInterval(id);
   }, [running]);
 
-  const start = useCallback((seconds?: number) => {
+  useEffect(() => {
+    if (finished) onFinishRef.current?.();
+  }, [finished]);
+
+  const start = (seconds?: number) => {
     if (seconds !== undefined) setRemaining(seconds);
     setStarted(true);
-  }, []);
-  const pause = useCallback(() => setStarted(false), []);
-  const reset = useCallback(() => {
+  };
+  const pause = () => setStarted(false);
+  const reset = () => {
     setStarted(false);
     setRemaining(0);
-  }, []);
+  };
 
-  return { remaining, running, finished, start, pause, reset };
+  return { remaining, running, start, pause, reset };
 }
+
+export { useCountdown };

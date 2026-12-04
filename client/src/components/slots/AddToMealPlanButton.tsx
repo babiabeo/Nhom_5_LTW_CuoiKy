@@ -31,7 +31,7 @@ interface AddToMealPlanButtonProps {
 
 function AddToMealPlanButton({ recipe }: AddToMealPlanButtonProps) {
   const dispatch = useDispatch<AppDispatch>();
-  const { plan, status } = useSelector((state: RootState) => state.mealPlan);
+  const { plan, loading } = useSelector((state: RootState) => state.mealPlan);
   const [open, setOpen] = useState(false);
   const [day, setDay] = useState<DayKey>("mon");
   const [meal, setMeal] = useState<MealKey>("dinner");
@@ -95,8 +95,8 @@ function AddToMealPlanButton({ recipe }: AddToMealPlanButtonProps) {
           </label>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
-            <Button type="submit" disabled={!plan || status === "saving"}>
-              {status === "saving" ? "Đang lưu..." : "Lưu thực đơn"}
+            <Button type="submit" disabled={!plan || loading}>
+              {loading && plan ? "Đang lưu..." : "Lưu thực đơn"}
             </Button>
           </DialogFooter>
         </form>

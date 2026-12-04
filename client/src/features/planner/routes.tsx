@@ -1,10 +1,8 @@
 import type { RouteObject } from "react-router";
-import {
-  CookingPage,
-  MealPlanLayout,
-  MealPlanPage,
-  ShoppingListPage,
-} from "./PlannerPages";
+import { CookingPage } from "./CookingPage";
+import { MealPlanLayout } from "./MealPlanLayout";
+import { MealPlanPage } from "./MealPlanPage";
+import { ShoppingListPage } from "./ShoppingListPage";
 
 export const plannerRoutes: RouteObject[] = [
   {

@@ -37,25 +37,23 @@ export function toMealPlanUpdate(plan: MealPlan | null): MealPlanUpdate {
 
 interface MealPlanState {
   plan: MealPlan | null;
-  status: "idle" | "loading" | "saving" | "succeeded" | "failed";
+  loading: boolean;
   error: string | null;
 }
 
 const initialState: MealPlanState = {
   plan: null,
-  status: "idle",
+  loading: false,
   error: null,
 };
 
-export const fetchMealPlan = createAsyncThunk("mealPlan/fetch", async () => {
-  return await USERS_API.getMealPlan();
-});
+export const fetchMealPlan = createAsyncThunk("mealPlan/fetch", () =>
+  USERS_API.getMealPlan(),
+);
 
 export const saveMealPlan = createAsyncThunk(
   "mealPlan/save",
-  async (plan: MealPlanUpdate) => {
-    return await USERS_API.updateMealPlan(plan);
-  },
+  (plan: MealPlanUpdate) => USERS_API.updateMealPlan(plan),
 );
 
 const mealPlanSlice = createSlice({
@@ -65,28 +63,28 @@ const mealPlanSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(fetchMealPlan.pending, (state) => {
-        state.status = "loading";
+        state.loading = true;
         state.error = null;
         state.plan = null;
       })
       .addCase(fetchMealPlan.fulfilled, (state, action) => {
-        state.status = "succeeded";
+        state.loading = false;
         state.plan = action.payload;
       })
       .addCase(fetchMealPlan.rejected, (state, action) => {
-        state.status = "failed";
+        state.loading = false;
         state.error = action.error.message ?? "Không thể tải thực đơn.";
       })
       .addCase(saveMealPlan.pending, (state) => {
-        state.status = "saving";
+        state.loading = true;
         state.error = null;
       })
       .addCase(saveMealPlan.fulfilled, (state, action) => {
-        state.status = "succeeded";
+        state.loading = false;
         state.plan = action.payload;
       })
       .addCase(saveMealPlan.rejected, (state, action) => {
-        state.status = "failed";
+        state.loading = false;
         state.error = action.error.message ?? "Không thể lưu thực đơn.";
       });
   },
