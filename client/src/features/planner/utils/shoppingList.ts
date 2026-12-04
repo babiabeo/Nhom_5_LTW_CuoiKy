@@ -1,11 +1,15 @@
 import type { Ingredient } from "@/api/recipe.api";
 import type { MealPlan } from "@/api/user.api";
 import {
+  type DayKey,
   DAY_KEYS,
   DAY_LABELS,
   MEAL_KEYS,
   MEAL_LABELS,
 } from "../mealPlanSlice";
+
+export const SHOPPING_CHECKED_STORAGE_KEY = "meal-plan-shopping-checked";
+export const SHOPPING_DAYS_STORAGE_KEY = "meal-plan-shopping-days";
 
 export interface ShoppingListItem {
   key: string;
@@ -68,8 +72,12 @@ function formatIngredientAmount(quantity: number, unit: string) {
   return `${formatNumber(quantity)} ${unit}`;
 }
 
-function buildShoppingList(plan: MealPlan) {
-  const ingredients = DAY_KEYS.flatMap((day) =>
+function buildShoppingList(
+  plan: MealPlan,
+  selectedDays: readonly DayKey[] = DAY_KEYS,
+) {
+  const days = DAY_KEYS.filter((day) => selectedDays.includes(day));
+  const ingredients = days.flatMap((day) =>
     MEAL_KEYS.flatMap((meal) => {
       const recipe = plan.days[day][meal];
       return recipe
@@ -124,8 +132,12 @@ function buildShoppingList(plan: MealPlan) {
   }));
 }
 
-function buildShoppingListByRecipe(plan: MealPlan): ShoppingRecipeGroup[] {
-  const recipeUses = DAY_KEYS.flatMap((day) =>
+function buildShoppingListByRecipe(
+  plan: MealPlan,
+  selectedDays: readonly DayKey[] = DAY_KEYS,
+): ShoppingRecipeGroup[] {
+  const days = DAY_KEYS.filter((day) => selectedDays.includes(day));
+  const recipeUses = days.flatMap((day) =>
     MEAL_KEYS.flatMap((meal) => {
       const recipe = plan.days[day][meal];
       return recipe
