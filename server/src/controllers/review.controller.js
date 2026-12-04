@@ -32,7 +32,7 @@ async function recalculateRecipeRating(recipe) {
 
 export async function getRecipeReviews(req, res, next) {
   try {
-    const { id } = req.params;
+    const id = req.params?.id;
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json(errJson("ID công thức không hợp lệ"));
     }
@@ -55,8 +55,8 @@ export async function getRecipeReviews(req, res, next) {
 
 export async function createRecipeReview(req, res, next) {
   try {
-    const { id } = req.params;
-    const { rating, comment } = req.body;
+    const id = req.params?.id;
+    const { rating, comment } = req.body ?? {};
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json(errJson("ID công thức không hợp lệ"));
@@ -117,7 +117,7 @@ export async function createRecipeReview(req, res, next) {
 
 export async function toggleReviewVisibility(req, res, next) {
   try {
-    const { id, reviewId } = req.params;
+    const { id, reviewId } = req.params ?? {};
 
     if (
       !mongoose.Types.ObjectId.isValid(id) ||
@@ -132,7 +132,7 @@ export async function toggleReviewVisibility(req, res, next) {
     }
 
     review.isHidden =
-      typeof req.body.isHidden === "boolean"
+      typeof req.body?.isHidden === "boolean"
         ? req.body.isHidden
         : !review.isHidden;
     await review.save();
@@ -148,7 +148,7 @@ export async function toggleReviewVisibility(req, res, next) {
 
 export async function deleteRecipeReview(req, res, next) {
   try {
-    const { id, reviewId } = req.params;
+    const { id, reviewId } = req.params ?? {};
 
     if (
       !mongoose.Types.ObjectId.isValid(id) ||

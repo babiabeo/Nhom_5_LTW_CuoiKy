@@ -291,7 +291,7 @@ export async function createRecipe(req, res, next) {
       category,
       ingredients,
       steps,
-    } = req.body;
+    } = req.body ?? {};
 
     if (!title?.trim() || !category) {
       return res
@@ -358,7 +358,7 @@ export async function updateRecipe(req, res, next) {
   let newUploadedPublicId = null;
 
   try {
-    const { id } = req.params;
+    const id = req.params?.id;
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json(errJson("ID công thức không hợp lệ"));
     }
@@ -384,7 +384,7 @@ export async function updateRecipe(req, res, next) {
       category,
       ingredients,
       steps,
-    } = req.body;
+    } = req.body ?? {};
 
     if (title !== undefined) recipe.title = title;
     if (description !== undefined) recipe.description = description;
@@ -458,7 +458,7 @@ export async function updateRecipe(req, res, next) {
 
 export async function deleteRecipe(req, res, next) {
   try {
-    const { id } = req.params;
+    const id = req.params?.id;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json(errJson("ID công thức không hợp lệ"));
@@ -495,8 +495,8 @@ export async function deleteRecipe(req, res, next) {
 
 export async function updateRecipeStatus(req, res, next) {
   try {
-    const { id } = req.params;
-    const { status } = req.body;
+    const id = req.params?.id;
+    const status = req.body?.status;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json(errJson("ID công thức không hợp lệ"));
