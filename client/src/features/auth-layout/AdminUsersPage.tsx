@@ -13,58 +13,40 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useAuth } from "@/contexts/AuthContext";
+import { useFetch } from "@/hooks/useFetch";
 
 function AdminUsersPage() {
   const { user: currentUser } = useAuth();
-  const [users, setUsers] = useState<User[]>([]);
   const [search, setSearch] = useState("");
-  const [role, setRole] = useState("all");
+  const [role, setRole] = useState<"all" | "user" | "admin">("all");
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [refresh, setRefresh] = useState(0);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
+  const { data, loading, error, refetch } = useFetch(
+    (signal) =>
+      USERS_API.getAll(
+        {
+          search: search.trim() || undefined,
+          role: role === "all" ? undefined : role,
+          page,
+          limit: 10,
+        },
+        signal,
+      ),
+    [search, role, page],
+  );
+  const users = data?.users ?? [];
+  const totalPages = Math.max(1, data?.pagination.totalPages ?? 1);
+  const total = data?.pagination.total ?? 0;
+
   useEffect(() => {
-    const controller = new AbortController();
-    setLoading(true);
-
-    USERS_API.getAll(
-      {
-        search: search.trim() || undefined,
-        role: role === "all" ? undefined : role,
-        page,
-        limit: 10,
-      },
-      controller.signal,
-    )
-      .then((result) => {
-        setUsers(result.users);
-        setTotalPages(Math.max(1, result.pagination.totalPages));
-        setTotal(result.pagination.total);
-      })
-      .catch((requestError) => {
-        if (!controller.signal.aborted) {
-          toast.error(
-            (requestError as { message?: string })?.message ||
-              "Không thể tải danh sách người dùng.",
-          );
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      });
-
-    return () => controller.abort();
-  }, [search, role, page, refresh]);
+    if (error) toast.error(error);
+  }, [error]);
 
   const handleRoleChange = async (target: User, nextRole: "admin" | "user") => {
     try {
       await USERS_API.updateRole(target._id, nextRole);
-      setRefresh((current) => current + 1);
+      refetch();
     } catch (requestError) {
       toast.error(
         (requestError as { message?: string })?.message ||
@@ -83,9 +65,8 @@ function AdminUsersPage() {
       await USERS_API.deleteUser(target._id);
       if (users.length === 1 && page > 1) {
         setPage((current) => current - 1);
-      } else {
-        setRefresh((current) => current + 1);
       }
+      refetch();
       toast.success("Đã xóa tài khoản.");
     } catch (requestError) {
       toast.error(
@@ -120,7 +101,7 @@ function AdminUsersPage() {
           className="h-8 rounded-md border border-input bg-background px-2 text-sm"
           value={role}
           onChange={(event) => {
-            setRole(event.target.value);
+            setRole(event.target.value as "all" | "user" | "admin");
             setPage(1);
           }}
         >
