@@ -1,6 +1,12 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { CheckIcon, PencilIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
+import {
+  CheckIcon,
+  PencilIcon,
+  PlusIcon,
+  Trash2Icon,
+  XIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 import { CATEGORIES_API, type Category } from "@/api/category.api";
 import { RECIPES_API, type RecipeSummary } from "@/api/recipe.api";
@@ -16,6 +22,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useFetch } from "@/hooks/useFetch";
 
 function toSlug(text: string) {
   return text
@@ -28,64 +35,58 @@ function toSlug(text: string) {
 }
 
 export function AdminRecipesPage() {
-  const [recipes, setRecipes] = useState<RecipeSummary[]>([]);
-  const [status, setStatus] = useState<"all" | "pending" | "approved" | "rejected">("pending");
+  const [status, setStatus] = useState<
+    "all" | "pending" | "approved" | "rejected"
+  >("pending");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [loadingRecipes, setLoadingRecipes] = useState(true);
-  const [refreshRecipes, setRefreshRecipes] = useState(0);
 
-  const [categories, setCategories] = useState<Category[]>([]);
   const [catName, setCatName] = useState("");
   const [catSlug, setCatSlug] = useState("");
   const [catDesc, setCatDesc] = useState("");
   const [editingCatId, setEditingCatId] = useState<string | null>(null);
   const [savingCat, setSavingCat] = useState(false);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    setLoadingRecipes(true);
+  const {
+    data: recipesData,
+    loading: loadingRecipes,
+    error: recipesError,
+    refetch: refetchRecipes,
+  } = useFetch(
+    (signal) =>
+      RECIPES_API.getAll(
+        {
+          search: search.trim() || undefined,
+          status,
+          page,
+          limit: 10,
+        },
+        signal,
+      ),
+    [search, status, page],
+  );
 
-    RECIPES_API.getAll(
-      {
-        search: search.trim() || undefined,
-        status,
-        page,
-        limit: 10,
-      },
-      controller.signal,
-    )
-      .then((res) => {
-        setRecipes(res.recipes);
-        setTotalPages(Math.max(1, res.pagination.totalPages));
-      })
-      .catch((requestError) => {
-        if (!controller.signal.aborted) {
-          toast.error(
-            (requestError as { message?: string })?.message ||
-              "Không thể tải danh sách công thức.",
-          );
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoadingRecipes(false);
-        }
-      });
-
-    return () => controller.abort();
-  }, [search, status, page, refreshRecipes]);
-
-  const loadCategories = () => {
-    CATEGORIES_API.getAll()
-      .then(setCategories)
-      .catch(() => toast.error("Không thể tải danh mục."));
-  };
+  const {
+    data: categoriesData,
+    error: categoriesError,
+    refetch: refetchCategories,
+  } = useFetch((signal) => CATEGORIES_API.getAll(signal), []);
 
   useEffect(() => {
-    loadCategories();
-  }, []);
+    if (recipesError) {
+      toast.error(recipesError);
+    }
+  }, [recipesError]);
+
+  useEffect(() => {
+    if (categoriesError) {
+      toast.error(categoriesError);
+    }
+  }, [categoriesError]);
+
+  const recipes = recipesData?.recipes ?? [];
+  const totalPages = Math.max(1, recipesData?.pagination.totalPages ?? 1);
+  const categories = categoriesData ?? [];
 
   const handleStatusChange = async (
     id: string,
@@ -98,7 +99,7 @@ export function AdminRecipesPage() {
           ? "Đã duyệt công thức."
           : "Đã từ chối công thức.",
       );
-      setRefreshRecipes((prev) => prev + 1);
+      refetchRecipes();
     } catch (requestError) {
       toast.error(
         (requestError as { message?: string })?.message ||
@@ -112,7 +113,7 @@ export function AdminRecipesPage() {
     try {
       await RECIPES_API.delete(recipe._id);
       toast.success("Đã xóa công thức.");
-      setRefreshRecipes((prev) => prev + 1);
+      refetchRecipes();
     } catch (requestError) {
       toast.error(
         (requestError as { message?: string })?.message ||
@@ -150,7 +151,7 @@ export function AdminRecipesPage() {
         toast.success("Đã tạo danh mục mới.");
       }
       resetCategoryForm();
-      loadCategories();
+      refetchCategories();
     } catch (requestError) {
       toast.error(
         (requestError as { message?: string })?.message ||
@@ -174,7 +175,7 @@ export function AdminRecipesPage() {
       await CATEGORIES_API.delete(cat._id);
       toast.success("Đã xóa danh mục.");
       if (editingCatId === cat._id) resetCategoryForm();
-      loadCategories();
+      refetchCategories();
     } catch (requestError) {
       toast.error(
         (requestError as { message?: string })?.message ||

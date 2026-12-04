@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
-import { RECIPES_API, type Recipe } from "@/api/recipe.api";
+import { RECIPES_API } from "@/api/recipe.api";
 import { useAuth } from "@/contexts/AuthContext";
+import { useFetch } from "@/hooks/useFetch";
 import {
   RecipeForm,
   type RecipeFormValues,
@@ -12,44 +13,36 @@ export function EditRecipePage() {
   const { recipeId } = useParams<{ recipeId: string }>();
   const { user } = useAuth();
   const navigate = useNavigate();
-
-  const [recipe, setRecipe] = useState<Recipe | null>(null);
-  const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
+  const {
+    data: recipe,
+    loading,
+    error,
+  } = useFetch(
+    (signal) => RECIPES_API.getById(recipeId!, signal),
+    [recipeId],
+    { enabled: Boolean(recipeId) },
+  );
+
+  const isAuthorized =
+    recipe && user
+      ? user._id === recipe.author._id || user.role === "admin"
+      : true;
+
   useEffect(() => {
-    if (!recipeId) return;
-    const controller = new AbortController();
-    setLoading(true);
+    if (error) {
+      toast.error(error || "Không tìm thấy công thức.");
+      navigate("/recipes", { replace: true });
+    }
+  }, [error, navigate]);
 
-    RECIPES_API.getById(recipeId, controller.signal)
-      .then((data) => {
-        const isOwner = user?._id === data.author._id;
-        const isAdmin = user?.role === "admin";
-        if (!isOwner && !isAdmin) {
-          toast.error("Bạn không có quyền chỉnh sửa công thức này.");
-          navigate("/recipes", { replace: true });
-          return;
-        }
-        setRecipe(data);
-      })
-      .catch((requestError) => {
-        if (!controller.signal.aborted) {
-          toast.error(
-            (requestError as { message?: string })?.message ||
-              "Không tìm thấy công thức.",
-          );
-          navigate("/recipes", { replace: true });
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      });
-
-    return () => controller.abort();
-  }, [recipeId, user, navigate]);
+  useEffect(() => {
+    if (recipe && user && !isAuthorized) {
+      toast.error("Bạn không có quyền chỉnh sửa công thức này.");
+      navigate("/recipes", { replace: true });
+    }
+  }, [recipe, user, isAuthorized, navigate]);
 
   const handleUpdate = async (values: RecipeFormValues) => {
     if (!recipeId) return;
@@ -85,7 +78,7 @@ export function EditRecipePage() {
     );
   }
 
-  if (!recipe) {
+  if (!recipe || !isAuthorized) {
     return null;
   }
 

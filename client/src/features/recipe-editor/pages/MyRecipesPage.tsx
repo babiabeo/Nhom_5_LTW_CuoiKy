@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
-import { RECIPES_API, type RecipeSummary } from "@/api/recipe.api";
+import { RECIPES_API } from "@/api/recipe.api";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { RecipeCard } from "@/components/shared/RecipeCard";
 import {
@@ -19,6 +19,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
+import { useFetch } from "@/hooks/useFetch";
 
 type StatusFilter = "all" | "pending" | "approved" | "rejected";
 
@@ -26,48 +27,33 @@ export function MyRecipesPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const [recipes, setRecipes] = useState<RecipeSummary[]>([]);
   const [status, setStatus] = useState<StatusFilter>("all");
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [loading, setLoading] = useState(true);
-  const [refresh, setRefresh] = useState(0);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
+  const { data, loading, error, refetch } = useFetch(
+    (signal) =>
+      RECIPES_API.getAll(
+        {
+          author: user!._id,
+          status,
+          page,
+          limit: 9,
+        },
+        signal,
+      ),
+    [user?._id, status, page],
+    { enabled: Boolean(user?._id) },
+  );
+
   useEffect(() => {
-    if (!user?._id) return;
-    const controller = new AbortController();
-    setLoading(true);
+    if (error) {
+      toast.error(error);
+    }
+  }, [error]);
 
-    RECIPES_API.getAll(
-      {
-        author: user._id,
-        status,
-        page,
-        limit: 9,
-      },
-      controller.signal,
-    )
-      .then((res) => {
-        setRecipes(res.recipes);
-        setTotalPages(Math.max(1, res.pagination.totalPages));
-      })
-      .catch((requestError) => {
-        if (!controller.signal.aborted) {
-          toast.error(
-            (requestError as { message?: string })?.message ||
-              "Không thể tải danh sách công thức của bạn.",
-          );
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      });
-
-    return () => controller.abort();
-  }, [user?._id, status, page, refresh]);
+  const recipes = data?.recipes ?? [];
+  const totalPages = Math.max(1, data?.pagination.totalPages ?? 1);
 
   const handleDelete = async (id: string) => {
     setDeletingId(id);
@@ -77,7 +63,7 @@ export function MyRecipesPage() {
       if (recipes.length === 1 && page > 1) {
         setPage((prev) => prev - 1);
       } else {
-        setRefresh((prev) => prev + 1);
+        refetch();
       }
     } catch (requestError) {
       toast.error(
