@@ -38,7 +38,7 @@ export async function getRecipeReviews(req, res, next) {
     }
 
     const filter = { recipe: id };
-    if (req.user?.role !== "admin" || req.query.includeHidden !== "true") {
+    if (req.user?.role !== "admin" || req.query?.includeHidden !== "true") {
       filter.isHidden = false;
     }
 

@@ -21,9 +21,9 @@ export async function getAllRecipes(req, res, next) {
       status,
       author,
       sort = "newest",
-      page = 1,
-      limit = 10,
-    } = req.query;
+      page = "1",
+      limit = "10",
+    } = req.query ?? {};
 
     const filter = {};
     const isAdmin = req.user?.role === "admin";
@@ -101,8 +101,8 @@ export async function getAllRecipes(req, res, next) {
       sortOption = { cookingTime: 1 };
     }
 
-    const pageNum = Math.max(1, parseInt(page, 10) || 1);
-    const limitNum = Math.max(1, parseInt(limit, 10) || 10);
+    const pageNum = Math.max(1, Number(page, 10) || 1);
+    const limitNum = Math.max(1, Number(limit, 10) || 10);
     const skip = (pageNum - 1) * limitNum;
 
     const [recipes, total] = await Promise.all([
@@ -135,7 +135,12 @@ export async function getAllRecipes(req, res, next) {
 
 export async function getSuggestedRecipes(req, res, next) {
   try {
-    const rawIngredients = req.query.ingredients;
+    const {
+      ingredients: rawIngredients,
+      page: rawPage = "1",
+      limit: rawLimit = "12",
+    } = req.query ?? {};
+
     if (!rawIngredients || !rawIngredients.trim()) {
       return res
         .status(400)
@@ -157,8 +162,8 @@ export async function getSuggestedRecipes(req, res, next) {
         .json(errJson("Danh sách nguyên liệu không hợp lệ"));
     }
 
-    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(30, Math.max(1, Number(req.query.limit) || 12));
+    const page = Math.max(1, Number(rawPage, 10) || 1);
+    const limit = Math.min(30, Math.max(1, Number(rawLimit) || 12));
     const skip = (page - 1) * limit;
 
     const escapedIngredients = userIngredients.map((ing) =>
