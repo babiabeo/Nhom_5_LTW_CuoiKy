@@ -1,5 +1,42 @@
+import type { Ingredient } from "@/api/recipe.api";
 import type { MealPlan } from "@/api/user.api";
-import { DAY_KEYS, MEAL_KEYS } from "../mealPlanSlice";
+import {
+  DAY_KEYS,
+  DAY_LABELS,
+  MEAL_KEYS,
+  MEAL_LABELS,
+} from "../mealPlanSlice";
+
+export interface ShoppingListItem {
+  key: string;
+  name: string;
+  amounts: string;
+  usedFor: string[];
+}
+
+export interface ShoppingRecipeGroup {
+  recipeId: string;
+  title: string;
+  locations: string[];
+  mealCount: number;
+  ingredients: Ingredient[];
+}
+
+interface RecipeIngredient {
+  ingredient: Ingredient;
+  recipeId: string;
+  recipeTitle: string;
+}
+
+interface IngredientTotals {
+  name: string;
+  units: Record<string, number>;
+  recipes: { id: string; title: string }[];
+}
+
+function normalizeIngredientName(name: string) {
+  return name.trim().toLowerCase();
+}
 
 function normalizeUnit(unit: string) {
   const normalizedUnit = unit.trim().toLowerCase();
@@ -12,44 +49,125 @@ function normalizeUnit(unit: string) {
   return { unit: normalizedUnit, factor: 1 };
 }
 
+function formatNumber(amount: number) {
+  const roundedAmount = Math.round(amount * 100) / 100;
+  return roundedAmount.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
+}
+
 function formatAmount(total: number, unit: string) {
-  const round = (amount: number) => Math.round(amount * 100) / 100;
   if (unit === "g" && total >= 1000) {
-    return `${round(total / 1000)} kg`;
+    return `${formatNumber(total / 1000)} kg`;
   }
   if (unit === "ml" && total >= 1000) {
-    return `${round(total / 1000)} l`;
+    return `${formatNumber(total / 1000)} l`;
   }
-  return `${round(total)} ${unit}`;
+  return `${formatNumber(total)} ${unit}`;
+}
+
+function formatIngredientAmount(quantity: number, unit: string) {
+  return `${formatNumber(quantity)} ${unit}`;
 }
 
 function buildShoppingList(plan: MealPlan) {
   const ingredients = DAY_KEYS.flatMap((day) =>
-    MEAL_KEYS.flatMap((meal) => plan.days[day][meal]?.ingredients ?? []),
+    MEAL_KEYS.flatMap((meal) => {
+      const recipe = plan.days[day][meal];
+      return recipe
+        ? recipe.ingredients.map((ingredient) => ({
+            ingredient,
+            recipeId: recipe._id,
+            recipeTitle: recipe.title,
+          }))
+        : [];
+    }),
   );
 
-  const totals = ingredients.reduce<Record<string, Record<string, number>>>(
-    (result, item) => {
-      const name = item.name.trim().toLowerCase();
-      const { unit, factor } = normalizeUnit(item.unit);
-      const units = result[name] ?? {};
+  const totals = ingredients.reduce<Record<string, IngredientTotals>>(
+    (result, entry: RecipeIngredient) => {
+      const { ingredient, recipeId, recipeTitle } = entry;
+      const key = normalizeIngredientName(ingredient.name);
+      const { unit, factor } = normalizeUnit(ingredient.unit);
+      const current = result[key] ?? {
+        name: ingredient.name.trim(),
+        units: {},
+        recipes: [],
+      };
+      const alreadyUsedByRecipe = current.recipes.some(
+        (recipe) => recipe.id === recipeId,
+      );
+
       return {
         ...result,
-        [name]: {
-          ...units,
-          [unit]: (units[unit] ?? 0) + item.quantity * factor,
+        [key]: {
+          name: current.name,
+          units: {
+            ...current.units,
+            [unit]:
+              (current.units[unit] ?? 0) + ingredient.quantity * factor,
+          },
+          recipes: alreadyUsedByRecipe
+            ? current.recipes
+            : [...current.recipes, { id: recipeId, title: recipeTitle }],
         },
       };
     },
     {},
   );
 
-  return Object.entries(totals).map(([name, units]) => ({
-    name,
-    amounts: Object.entries(units)
+  return Object.entries(totals).map(([key, item]) => ({
+    key,
+    name: item.name,
+    amounts: Object.entries(item.units)
       .map(([unit, total]) => formatAmount(total, unit))
       .join(" + "),
+    usedFor: item.recipes.map((recipe) => recipe.title),
   }));
 }
 
-export { buildShoppingList, formatAmount, normalizeUnit };
+function buildShoppingListByRecipe(plan: MealPlan): ShoppingRecipeGroup[] {
+  const recipeUses = DAY_KEYS.flatMap((day) =>
+    MEAL_KEYS.flatMap((meal) => {
+      const recipe = plan.days[day][meal];
+      return recipe
+        ? [
+            {
+              recipe,
+              location: `${DAY_LABELS[day]} - ${MEAL_LABELS[meal]}`,
+            },
+          ]
+        : [];
+    }),
+  );
+
+  const groups = recipeUses.reduce<
+    Record<string, ShoppingRecipeGroup>
+  >((result, use) => {
+    const current = result[use.recipe._id];
+    const group: ShoppingRecipeGroup = current
+      ? {
+          ...current,
+          locations: [...current.locations, use.location],
+          mealCount: current.mealCount + 1,
+        }
+      : {
+          recipeId: use.recipe._id,
+          title: use.recipe.title,
+          locations: [use.location],
+          mealCount: 1,
+          ingredients: use.recipe.ingredients,
+        };
+
+    return { ...result, [use.recipe._id]: group };
+  }, {});
+
+  return Object.values(groups);
+}
+
+export {
+  buildShoppingList,
+  buildShoppingListByRecipe,
+  formatAmount,
+  formatIngredientAmount,
+  normalizeIngredientName,
+  normalizeUnit,
+};
