@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -49,8 +50,14 @@ function RecipePickerDialog({
       >
         <DialogHeader className="flex-row items-center justify-between gap-4 px-5 py-4">
           <DialogTitle className="text-base">{title}</DialogTitle>
-          <Button size="sm" variant="ghost" onClick={onClose}>
-            Đóng
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label="Đóng"
+            title="Đóng"
+            onClick={onClose}
+          >
+            <X aria-hidden="true" />
           </Button>
         </DialogHeader>
         <RecipeSearchList

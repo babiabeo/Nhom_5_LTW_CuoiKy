@@ -1,4 +1,5 @@
 import type { RecipeSummary } from "@/api/recipe.api";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -71,23 +72,27 @@ function RecipeSearchList({
       </ul>
       <div className="flex items-center justify-center gap-3">
         <Button
-          size="sm"
+          size="icon"
           variant="outline"
           disabled={page <= 1}
+          aria-label="Trang trước"
+          title="Trang trước"
           onClick={() => onPageChange(page - 1)}
         >
-          Trước
+          <ChevronLeft aria-hidden="true" />
         </Button>
         <span className="text-sm">
           Trang {page} / {totalPages}
         </span>
         <Button
-          size="sm"
+          size="icon"
           variant="outline"
           disabled={page >= totalPages}
+          aria-label="Trang tiếp theo"
+          title="Trang tiếp theo"
           onClick={() => onPageChange(page + 1)}
         >
-          Tiếp
+          <ChevronRight aria-hidden="true" />
         </Button>
       </div>
     </div>
