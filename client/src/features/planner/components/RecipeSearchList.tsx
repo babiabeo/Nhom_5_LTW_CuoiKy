@@ -1,5 +1,10 @@
+import { useState } from "react";
 import type { RecipeSummary } from "@/api/recipe.api";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  UtensilsIcon,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -30,6 +35,8 @@ function RecipeSearchList({
   onPageChange,
   onPick,
 }: RecipeSearchListProps) {
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
   return (
     <div className="flex min-h-0 flex-col gap-3 px-5 pb-5">
       <Input
@@ -52,10 +59,35 @@ function RecipeSearchList({
               key={recipe._id}
               className="flex items-center justify-between gap-3 p-3"
             >
-              <span className="min-w-0">
-                <span className="block truncate font-medium">{recipe.title}</span>
-                <span className="text-sm text-muted-foreground">
-                  {recipe.cookingTime} phút
+              <span className="flex min-w-0 items-center gap-3">
+                {recipe.imageUrl && !failedImages[recipe._id] ? (
+                  <img
+                    src={recipe.imageUrl}
+                    alt={recipe.title}
+                    loading="lazy"
+                    className="size-14 shrink-0 rounded-md object-cover"
+                    onError={() =>
+                      setFailedImages((previous) => ({
+                        ...previous,
+                        [recipe._id]: true,
+                      }))
+                    }
+                  />
+                ) : (
+                  <span
+                    className="flex size-14 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                    aria-hidden="true"
+                  >
+                    <UtensilsIcon className="size-6" />
+                  </span>
+                )}
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">
+                    {recipe.title}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    {recipe.cookingTime} phút
+                  </span>
                 </span>
               </span>
               <Button
