@@ -1,39 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-function useCountdown(onFinish?: () => void) {
-  const [remaining, setRemaining] = useState(0);
-  const [started, setStarted] = useState(false);
-  const onFinishRef = useRef(onFinish);
-  const running = started && remaining > 0;
-  const finished = started && remaining === 0;
+function useCountdown(enabled: boolean, onTick: () => void) {
+  const onTickRef = useRef(onTick);
 
   useEffect(() => {
-    onFinishRef.current = onFinish;
-  });
+    onTickRef.current = onTick;
+  }, [onTick]);
 
   useEffect(() => {
-    if (!running) return;
-    const id = setInterval(() => {
-      setRemaining((seconds) => Math.max(0, seconds - 1));
+    if (!enabled) return;
+
+    const intervalId = window.setInterval(() => {
+      onTickRef.current();
     }, 1000);
-    return () => clearInterval(id);
-  }, [running]);
 
-  useEffect(() => {
-    if (finished) onFinishRef.current?.();
-  }, [finished]);
-
-  const start = (seconds?: number) => {
-    if (seconds !== undefined) setRemaining(seconds);
-    setStarted(true);
-  };
-  const pause = () => setStarted(false);
-  const reset = () => {
-    setStarted(false);
-    setRemaining(0);
-  };
-
-  return { remaining, running, start, pause, reset };
+    return () => window.clearInterval(intervalId);
+  }, [enabled]);
 }
 
 export { useCountdown };
