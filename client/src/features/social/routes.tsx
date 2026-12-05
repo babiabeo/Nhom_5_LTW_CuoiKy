@@ -1,13 +1,31 @@
 import type { RouteObject } from "react-router";
-import { PagePlaceholder } from "@/components/shared/PagePlaceholder";
+import { ProtectedRoute } from "@/features/auth-layout/ProtectedRoute";
+import { RoleRoute } from "@/features/auth-layout/RoleRoute";
+import { AdminCategoriesPage } from "./AdminCategoriesPage";
+import { FavoritesPage } from "./FavoritesPage";
+import { UserProfilePage } from "./UserProfilePage";
 
 export const socialRoutes: RouteObject[] = [
   {
     path: "/favorites",
-    element: <PagePlaceholder title="Công thức yêu thích" />,
+    element: (
+      <ProtectedRoute>
+        <FavoritesPage />
+      </ProtectedRoute>
+    ),
   },
   {
     path: "/users/:id",
-    element: <PagePlaceholder title="Hồ sơ người dùng" />,
+    element: <UserProfilePage />,
+  },
+  {
+    path: "/admin/categories",
+    element: (
+      <ProtectedRoute>
+        <RoleRoute role="admin">
+          <AdminCategoriesPage />
+        </RoleRoute>
+      </ProtectedRoute>
+    ),
   },
 ];
