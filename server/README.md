@@ -15,7 +15,7 @@
 |----------------------------------|----------|-------------------------------------------|-----------------------|
 | `/recipes`                       | `GET`    | Lấy toàn bộ công thức                     | None                  |
 | `/recipes`                       | `POST`   | Tạo công thức mới                         | `user`                |
-| `/recipes/suggest`               | `GET`    | Tìm kiếm công thức gợi ý theo nguyên liệu | None                  |
+| `/recipes-suggest`               | `GET`    | Tìm kiếm công thức gợi ý theo nguyên liệu | None                  |
 | `/recipes/:id`                   | `GET`    | Lấy 1 công thức                           | None                  |
 | `/recipes/:id`                   | `PATCH`  | Sửa 1 công thức                           | `user` (owner)        |
 | `/recipes/:id`                   | `DELETE` | Xoá 1 công thức                           | `user`                |

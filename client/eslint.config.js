@@ -20,7 +20,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["src/components/ui/**/*.{js,jsx,ts,tsx}"],
+    files: ["src/**/*.{js,jsx,ts,tsx}"],
     rules: {
       "react-refresh/only-export-components": "off",
     },
