@@ -19,18 +19,25 @@ const POPULATE_PATHS = DAYS.flatMap((day) =>
 
 export async function getAllUsers(req, res, next) {
   try {
-    const page = Math.max(1, Number(req.query.page) || 1);
-    const limit = Math.max(1, Number(req.query.limit) || 10);
+    const {
+      role,
+      search,
+      page: rawPage = "1",
+      limit: rawLimit = "10",
+    } = req.query ?? {};
+
+    const page = Math.max(1, Number(rawPage) || 1);
+    const limit = Math.max(1, Number(rawLimit) || 10);
     const skip = (page - 1) * limit;
 
     const filter = {};
 
-    if (req.query.role) {
-      filter.role = req.query.role;
+    if (role) {
+      filter.role = role;
     }
 
-    if (req.query.search?.trim()) {
-      const keyword = req.query.search.trim();
+    if (search?.trim()) {
+      const keyword = search.trim();
       filter.$or = [
         { name: { $regex: keyword, $options: "i" } },
         { email: { $regex: keyword, $options: "i" } },
