@@ -1,9 +1,20 @@
 import type { RouteObject } from "react-router";
-import { PagePlaceholder } from "@/components/shared/PagePlaceholder";
+import { CookingPage } from "./CookingPage";
+import { MealPlanLayout } from "./MealPlanLayout";
+import { MealPlanPage } from "./MealPlanPage";
+import { ShoppingListPage } from "./ShoppingListPage";
 
 export const plannerRoutes: RouteObject[] = [
   {
     path: "/meal-plan",
-    element: <PagePlaceholder title="Thực đơn của tôi" />,
+    element: <MealPlanLayout />,
+    children: [
+      { index: true, element: <MealPlanPage /> },
+      { path: "shopping-list", element: <ShoppingListPage /> },
+    ],
+  },
+  {
+    path: "/recipes/:recipeId/cook",
+    element: <CookingPage />,
   },
 ];
