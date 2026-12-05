@@ -29,7 +29,7 @@ export async function getAllCategories(req, res, next) {
 
 export async function getCategoryById(req, res, next) {
   try {
-    const { id } = req.params;
+    const id = req.params?.id;
 
     const query = mongoose.Types.ObjectId.isValid(id)
       ? { _id: id }
@@ -48,7 +48,7 @@ export async function getCategoryById(req, res, next) {
 
 export async function createCategory(req, res, next) {
   try {
-    const { name, slug, description } = req.body;
+    const { name, slug, description } = req.body ?? {};
 
     if (!name || !name.trim()) {
       return res.status(400).json(errJson("Vui lòng nhập tên loại món"));
@@ -82,8 +82,8 @@ export async function createCategory(req, res, next) {
 
 export async function updateCategory(req, res, next) {
   try {
-    const { id } = req.params;
-    const { name, slug, description } = req.body;
+    const id = req.params?.id;
+    const { name, slug, description } = req.body ?? {};
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json(errJson("ID danh mục không hợp lệ"));
@@ -132,7 +132,7 @@ export async function updateCategory(req, res, next) {
 
 export async function deleteCategory(req, res, next) {
   try {
-    const { id } = req.params;
+    const id = req.params?.id;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json(errJson("ID danh mục không hợp lệ"));

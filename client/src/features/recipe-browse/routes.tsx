@@ -1,17 +1,24 @@
 import type { RouteObject } from "react-router";
-import { PagePlaceholder } from "@/components/shared/PagePlaceholder";
+import { HomePage } from "./pages/HomePage";
+import { RecipeDetailPage } from "./pages/RecipeDetailPage";
+import { RecipesPage } from "./pages/RecipesPage";
+import { SearchRecipesPage } from "./pages/SearchRecipesPage";
 
 export const recipeBrowseRoutes: RouteObject[] = [
   {
     path: "/",
-    element: <PagePlaceholder title="Khám phá món ăn" />,
+    element: <HomePage />,
   },
   {
     path: "/recipes",
-    element: <PagePlaceholder title="Danh sách công thức" />,
+    element: <RecipesPage />,
+  },
+  {
+    path: "/search",
+    element: <SearchRecipesPage />,
   },
   {
     path: "/recipes/:recipeId",
-    element: <PagePlaceholder title="Chi tiết công thức" />,
+    element: <RecipeDetailPage />,
   },
 ];

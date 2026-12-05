@@ -6,7 +6,7 @@ import { signToken } from "../utils/jwt.js";
 
 export async function register(req, res, next) {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password } = req.body ?? {};
 
     if (!name?.trim() || !email?.trim() || !password) {
       return res
@@ -50,7 +50,7 @@ export async function register(req, res, next) {
 
 export async function login(req, res, next) {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body ?? {};
 
     if (!email?.trim() || !password) {
       return res
