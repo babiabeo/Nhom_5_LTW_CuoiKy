@@ -1,4 +1,6 @@
 import type { ShoppingListItem } from "../utils/shoppingList";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 
 interface ShoppingByIngredientProps {
   items: ShoppingListItem[];
@@ -22,28 +24,25 @@ function ShoppingByIngredient({
   return (
     <ul className="divide-y rounded-md border">
       {items.map((item) => {
-        const checkboxId = `shopping-${encodeURIComponent(item.key)}`;
-
         return (
-          <li key={item.key} className="flex items-start gap-3 p-3">
-            <input
-              id={checkboxId}
-              type="checkbox"
-              className="print:hidden"
-              checked={Boolean(checked[item.key])}
-              onChange={(event) => onToggle(item.key, event.target.checked)}
-            />
-            <div>
-              <label
-                htmlFor={checkboxId}
-                className={checked[item.key] ? "line-through" : ""}
-              >
-                {item.name}: {item.amounts}
-              </label>
-              <p className="text-xs text-muted-foreground">
-                Dùng cho: {item.usedFor.join(", ")}
-              </p>
-            </div>
+          <li key={item.key} className="p-3">
+            <Label className="flex cursor-pointer items-start gap-3 font-normal text-sm">
+              <Checkbox
+                className="mt-0.5 print:hidden"
+                checked={Boolean(checked[item.key])}
+                onCheckedChange={(isChecked) =>
+                  onToggle(item.key, isChecked)
+                }
+              />
+              <span className="min-w-0">
+                <span className={checked[item.key] ? "line-through" : ""}>
+                  {item.name}: {item.amounts}
+                </span>
+                <span className="mt-1 block text-xs text-muted-foreground">
+                  Dùng cho: {item.usedFor.join(", ")}
+                </span>
+              </span>
+            </Label>
           </li>
         );
       })}

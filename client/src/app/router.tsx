@@ -1,16 +1,20 @@
-import { createBrowserRouter, type RouteObject } from "react-router";
+import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
 import {
-  adminRoutes,
   authPageRoutes,
   profileRoutes,
+  adminUsersRoute,
   ProtectedRoute,
   RoleRoute,
   NotFoundPage,
 } from "@/features/auth-layout/routes";
 import { plannerRoutes } from "@/features/planner/routes";
 import { recipeBrowseRoutes } from "@/features/recipe-browse/routes";
-import { recipeEditorRoutes } from "@/features/recipe-editor/routes";
-import { socialRoutes } from "@/features/social/routes";
+import {
+  recipeEditorRoutes,
+  adminRecipesRoute,
+} from "@/features/recipe-editor/routes";
+import { socialRoutes, adminCategoriesRoute } from "@/features/social/routes";
+
 import { Layout } from "@/features/auth-layout/Layout";
 
 const routes: RouteObject[] = [
@@ -26,7 +30,22 @@ const routes: RouteObject[] = [
       ...profileRoutes,
     ],
   },
-  ...adminRoutes,
+  {
+    path: "/admin",
+    element: (
+      <ProtectedRoute>
+        <RoleRoute role="admin">
+          <Layout />
+        </RoleRoute>
+      </ProtectedRoute>
+    ),
+    children: [
+      { index: true, element: <Navigate replace to="/admin/users" /> },
+      adminUsersRoute,
+      adminCategoriesRoute,
+      adminRecipesRoute,
+    ],
+  },
   { path: "*", element: <NotFoundPage /> },
 ];
 

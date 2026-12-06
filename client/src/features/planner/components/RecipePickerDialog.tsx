@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useDebounce } from "../hooks/useDebounce";
+import { useDebounce } from "@/hooks/useDebounce";
 import { useRecipeSearch } from "../hooks/useRecipeSearch";
 import { RecipeSearchList } from "./RecipeSearchList";
 

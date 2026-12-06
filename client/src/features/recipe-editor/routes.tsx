@@ -1,5 +1,5 @@
 import type { RouteObject } from "react-router";
-import { ProtectedRoute, RoleRoute } from "@/features/auth-layout/routes";
+import { ProtectedRoute } from "@/features/auth-layout/routes";
 import { AdminRecipesPage } from "./pages/AdminRecipesPage";
 import { CreateRecipePage } from "./pages/CreateRecipePage";
 import { EditRecipePage } from "./pages/EditRecipePage";
@@ -30,14 +30,9 @@ export const recipeEditorRoutes: RouteObject[] = [
       </ProtectedRoute>
     ),
   },
-  {
-    path: "/admin/recipes",
-    element: (
-      <ProtectedRoute>
-        <RoleRoute role="admin">
-          <AdminRecipesPage />
-        </RoleRoute>
-      </ProtectedRoute>
-    ),
-  },
 ];
+
+export const adminRecipesRoute: RouteObject = {
+  path: "/admin/recipes",
+  element: <AdminRecipesPage />,
+};

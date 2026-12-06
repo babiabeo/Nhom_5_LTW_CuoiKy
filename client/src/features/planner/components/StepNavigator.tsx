@@ -20,7 +20,7 @@ function StepNavigator({
   const currentStep = steps[stepIndex];
 
   return (
-    <Card>
+    <Card className="flex-1">
       <CardContent className="space-y-4 p-6">
         <p className="text-sm text-muted-foreground">
           Bước {currentStep.stepNumber} / {steps.length}

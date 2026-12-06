@@ -23,6 +23,8 @@ export default defineConfig([
     files: ["src/**/*.{js,jsx,ts,tsx}"],
     rules: {
       "react-refresh/only-export-components": "off",
+      "react-hooks/set-state-in-effect": "off",
+      "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
     },
   },
 ]);

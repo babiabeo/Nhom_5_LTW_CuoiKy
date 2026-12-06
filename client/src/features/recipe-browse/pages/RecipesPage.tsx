@@ -23,7 +23,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFetch } from "@/hooks/useFetch";
-import { useDebounce } from "../useDebounce";
+import { useDebounce } from "@/hooks/useDebounce";
 
 type Difficulty = RecipeSummary["difficulty"];
 type SortOption = "newest" | "oldest" | "rating" | "quickest";
@@ -43,7 +43,10 @@ function parsePositiveNumber(raw: string | null): number | undefined {
   return Number.isFinite(num) && num > 0 ? num : undefined;
 }
 
-function getPageNumbers(current: number, total: number): Array<number | "ellipsis"> {
+function getPageNumbers(
+  current: number,
+  total: number,
+): Array<number | "ellipsis"> {
   if (total <= 7) {
     return Array.from({ length: total }, (_, index) => index + 1);
   }
@@ -90,13 +93,13 @@ export function RecipesPage() {
   const page = parsePage(searchParams.get("page"));
 
   const [searchInput, setSearchInput] = useState(urlSearch);
-const [prevUrlSearch, setPrevUrlSearch] = useState(urlSearch);
-if (urlSearch !== prevUrlSearch) {
-  setPrevUrlSearch(urlSearch);
-  setSearchInput(urlSearch);
-}
-const debouncedSearch = useDebounce(searchInput, 400);
-const prevDebouncedRef = useRef(debouncedSearch);
+  const [prevUrlSearch, setPrevUrlSearch] = useState(urlSearch);
+  if (urlSearch !== prevUrlSearch) {
+    setPrevUrlSearch(urlSearch);
+    setSearchInput(urlSearch);
+  }
+  const debouncedSearch = useDebounce(searchInput, 400);
+  const prevDebouncedRef = useRef(debouncedSearch);
 
   useEffect(() => {
     if (prevDebouncedRef.current === debouncedSearch) return;
@@ -128,7 +131,9 @@ const prevDebouncedRef = useRef(debouncedSearch);
       RECIPES_API.getAll(
         {
           search: urlSearch || undefined,
-          categories: selectedCategories.length ? selectedCategories : undefined,
+          categories: selectedCategories.length
+            ? selectedCategories
+            : undefined,
           difficulty: selectedDifficulties.length
             ? selectedDifficulties
             : undefined,
@@ -193,11 +198,11 @@ const prevDebouncedRef = useRef(debouncedSearch);
 
   const hasActiveFilters = Boolean(
     urlSearch ||
-      selectedCategories.length > 0 ||
-      selectedDifficulties.length > 0 ||
-      maxTimeParam ||
-      minRatingParam ||
-      sort !== "newest",
+    selectedCategories.length > 0 ||
+    selectedDifficulties.length > 0 ||
+    maxTimeParam ||
+    minRatingParam ||
+    sort !== "newest",
   );
 
   const recipes = recipesQuery.data?.recipes ?? [];
@@ -206,30 +211,20 @@ const prevDebouncedRef = useRef(debouncedSearch);
   const pageNumbers = getPageNumbers(page, totalPages);
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-bold sm:text-3xl">
-            Danh sách công thức
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {pagination
-              ? `Tìm thấy ${pagination.total} công thức`
-              : "Khám phá và lọc công thức theo nhu cầu của bạn"}
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          nativeButton={false}
-          render={<Link to="/search" />}
-        >
-          <UtensilsIcon data-icon="inline-start" />
-          Tìm theo nguyên liệu
-        </Button>
+    <section className="space-y-6">
+      <div className="space-y-1">
+        <h1 className="font-heading text-2xl font-bold sm:text-3xl">
+          Danh sách công thức
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          {pagination
+            ? `Tìm thấy ${pagination.total} công thức`
+            : "Khám phá và lọc công thức theo nhu cầu của bạn"}
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_1fr]">
-        <aside>
+      <div className="flex flex-col gap-6 lg:flex-row-reverse">
+        <aside className="rounded-lg border bg-card lg:w-65 lg:shrink-0 lg:self-start lg:sticky lg:top-16 lg:overflow-y-auto">
           <Card className="sticky top-6">
             <CardHeader className="flex flex-row items-center justify-between border-b">
               <CardTitle>Bộ lọc</CardTitle>
@@ -265,8 +260,8 @@ const prevDebouncedRef = useRef(debouncedSearch);
 
               <Separator />
 
-              <div className="space-y-2.5">
-                <span className="text-xs font-medium">Loại món</span>
+              <div>
+                <span className="text-xs font-medium">Danh mục</span>
                 {categoriesQuery.loading ? (
                   <div className="space-y-2">
                     <Skeleton className="h-4 w-3/4" />
@@ -278,7 +273,7 @@ const prevDebouncedRef = useRef(debouncedSearch);
                     Không có danh mục nào.
                   </p>
                 ) : (
-                  <div className="max-h-48 space-y-2 overflow-y-auto pr-1">
+                  <div className="min-h-24 space-y-2 pr-1 pt-2">
                     {(categoriesQuery.data ?? []).map((category) => {
                       const checked = selectedCategories.includes(category._id);
                       return (
@@ -300,16 +295,13 @@ const prevDebouncedRef = useRef(debouncedSearch);
 
               <Separator />
 
-              <div className="space-y-2.5">
+              <div>
                 <span className="text-xs font-medium">Độ khó</span>
-                <div className="space-y-2">
+                <div className="space-y-2 pt-2">
                   {DIFFICULTIES.map((level) => {
                     const checked = selectedDifficulties.includes(level);
                     return (
-                      <Label
-                        key={level}
-                        className="cursor-pointer font-normal"
-                      >
+                      <Label key={level} className="cursor-pointer font-normal">
                         <Checkbox
                           checked={checked}
                           onCheckedChange={() => toggleDifficulty(level)}
@@ -363,12 +355,32 @@ const prevDebouncedRef = useRef(debouncedSearch);
           </Card>
         </aside>
 
-        <section className="space-y-5">
+        <section className="flex-1 min-w-0 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3">
+            <div className="flex items-center gap-2">
+              <Label
+                htmlFor="sort-recipes"
+                className="text-xs text-muted-foreground"
+              >
+                Sắp xếp:
+              </Label>
+              <select
+                id="sort-recipes"
+                className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                value={sort}
+                onChange={(event) => updateParams({ sort: event.target.value })}
+              >
+                <option value="newest">Mới nhất</option>
+                <option value="rating">Đánh giá cao nhất</option>
+                <option value="quickest">Nấu nhanh nhất</option>
+                <option value="oldest">Cũ nhất</option>
+              </select>
+            </div>
+
             <div className="flex flex-wrap items-center gap-1.5">
               {selectedCategories.length > 0 && (
                 <Badge variant="secondary">
-                  {selectedCategories.length} loại món
+                  {selectedCategories.length} danh mục
                 </Badge>
               )}
               {selectedDifficulties.map((level) => (
@@ -376,36 +388,10 @@ const prevDebouncedRef = useRef(debouncedSearch);
                   {level}
                 </Badge>
               ))}
-              {maxTime && (
-                <Badge variant="secondary">≤ {maxTime} phút</Badge>
-              )}
+              {maxTime && <Badge variant="secondary">≤ {maxTime} phút</Badge>}
               {minRating && (
                 <Badge variant="secondary">≥ {minRating} sao</Badge>
               )}
-              {!hasActiveFilters && (
-                <span className="text-xs text-muted-foreground">
-                  Hiển thị tất cả công thức
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Label htmlFor="sort-recipes" className="text-xs text-muted-foreground">
-                Sắp xếp:
-              </Label>
-              <select
-                id="sort-recipes"
-                className="h-8 rounded-md border border-input bg-background px-2 text-xs"
-                value={sort}
-                onChange={(event) =>
-                  updateParams({ sort: event.target.value })
-                }
-              >
-                <option value="newest">Mới nhất</option>
-                <option value="rating">Đánh giá cao nhất</option>
-                <option value="quickest">Nấu nhanh nhất</option>
-                <option value="oldest">Cũ nhất</option>
-              </select>
             </div>
           </div>
 
@@ -521,6 +507,6 @@ const prevDebouncedRef = useRef(debouncedSearch);
           )}
         </section>
       </div>
-    </main>
+    </section>
   );
 }

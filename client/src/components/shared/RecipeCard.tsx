@@ -24,7 +24,7 @@ export function RecipeCard({
   showStatus = false,
 }: RecipeCardProps) {
   return (
-    <Card className={cn("h-full", className)}>
+    <Card className={cn("h-full pt-0", className)}>
       <div className="relative aspect-4/3 overflow-hidden bg-muted">
         {recipe.imageUrl ? (
           <img

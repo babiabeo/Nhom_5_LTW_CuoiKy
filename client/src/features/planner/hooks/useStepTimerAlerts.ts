@@ -1,15 +1,13 @@
-import { createElement, useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import type { Step } from "@/api/recipe.api";
-import { StepTimerToast } from "../components/StepTimerToast";
+import { toast } from "@/components/ui/toast";
 import { playAlarm } from "../utils/alarmSound";
-import { toast } from "sonner";
 
 function useStepTimerAlerts(
   recipeId: string,
   steps: Step[],
   recipeTitle: string,
   soundOn: boolean,
-  onNavigate: (stepIndex: number) => void,
 ) {
   const activeToastIds = useRef(new Set<string>());
 
@@ -26,7 +24,7 @@ function useStepTimerAlerts(
     (timerIndex: number) => {
       const toastId = getToastId(timerIndex);
       if (!toastId) return;
-      toast.dismiss(toastId);
+      toast.close(toastId);
       activeToastIds.current.delete(toastId);
     },
     [getToastId],
@@ -42,44 +40,34 @@ function useStepTimerAlerts(
       if (!toastId) return;
       const instructionWords = step?.instruction.trim().split(/\s+/) ?? [];
       const title = isTotalTimer
-        ? "Hết giờ tổng thời gian nấu cả món"
-        : `Hết giờ bước ${step?.stepNumber}`;
+        ? "Hết thời gian nấu cả món"
+        : `Hết thời gian nấu bước ${step?.stepNumber}`;
       const description = isTotalTimer
-        ? `${recipeTitle} đã hết thời gian hẹn giờ tổng.`
+        ? `Hết thời gian nấu cả món ${recipeTitle}`
         : `${instructionWords.slice(0, 8).join(" ")}${instructionWords.length > 8 ? "..." : ""}`;
       activeToastIds.current.add(toastId);
 
-      toast.custom(
-        (id) =>
-          createElement(StepTimerToast, {
-            title,
-            description,
-            onClose: () => {
-              activeToastIds.current.delete(toastId);
-              toast.dismiss(id);
-            },
-            ...(!isTotalTimer
-              ? {
-                  onNavigate: () => {
-                    onNavigate(finishedStepIndex);
-                    activeToastIds.current.delete(toastId);
-                    toast.dismiss(id);
-                  },
-                }
-              : {}),
-          }),
-        { id: toastId, duration: Infinity },
-      );
+      toast.add({
+        id: toastId,
+        title,
+        description,
+        type: "info",
+        timeout: 0,
+        priority: "high",
+        onClose: () => {
+          activeToastIds.current.delete(toastId);
+        },
+      });
 
       if (soundOn) playAlarm();
     },
-    [getToastId, onNavigate, recipeTitle, soundOn, steps],
+    [getToastId, recipeTitle, soundOn, steps],
   );
 
   useEffect(() => {
     const toastIds = activeToastIds.current;
     return () => {
-      toastIds.forEach((toastId) => toast.dismiss(toastId));
+      toastIds.forEach((toastId) => toast.close(toastId));
       toastIds.clear();
     };
   }, [recipeId]);

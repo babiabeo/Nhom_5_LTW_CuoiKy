@@ -133,3 +133,24 @@
     @apply font-sans;
   }
 }
+
+@media print {
+  [data-print-meal-plan] table {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    border-top: 1px solid black !important;
+    border-left: 1px solid black !important;
+    width: 100% !important;
+  }
+
+  [data-print-meal-plan] th,
+  [data-print-meal-plan] td {
+    border-right: 1px solid black !important;
+    border-bottom: 1px solid black !important;
+    padding: 8px !important;
+  }
+
+  [data-print-meal-plan] tr {
+    border: none !important;
+  }
+}

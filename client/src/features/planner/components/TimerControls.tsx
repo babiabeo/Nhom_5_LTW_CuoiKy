@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { Pause, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { StepTimerState } from "../hooks/useStepTimers";
 
@@ -9,6 +10,7 @@ interface TimerControlsProps {
   inputLabel: string;
   suggestedMinutes: number | null;
   timer: StepTimerState;
+  hidden?: boolean;
   onStart: (durationSeconds: number) => void;
   onPause: () => void;
   onResume: () => void;
@@ -56,6 +58,7 @@ function TimerControls({
   inputLabel,
   suggestedMinutes,
   timer,
+  hidden,
   onStart,
   onPause,
   onResume,
@@ -84,67 +87,92 @@ function TimerControls({
   };
 
   return (
-    <Card>
-      <CardContent className="space-y-4 p-6">
-        <h2 className="font-heading text-lg font-semibold">{title}</h2>
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="space-y-1 text-sm">
-            <span className="block">Phút</span>
+    <Card
+      className="min-w-2xs md:shrink-0 overflow-hidden py-6"
+      hidden={hidden}
+    >
+      <CardHeader className="pb-0">
+        <CardTitle className="text-lg font-semibold">{title}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-3">
+          <label className="space-y-2 text-center text-xs font-medium text-muted-foreground">
+            <span className="block uppercase tracking-wider">Phút</span>
             <Input
               type="number"
               min="0"
               max="999"
               step="1"
               value={minutes}
+              aria-invalid={Boolean(showValidation && durationError)}
+              disabled={timer.status !== "idle"}
               onChange={(event) => {
                 setMinutes(event.target.value);
                 setShowValidation(true);
               }}
               aria-label={`Số phút cho ${inputLabel}`}
-              className="w-24"
+              className="h-14 text-center font-mono text-2xl font-semibold tabular-nums md:text-2xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </label>
-          <label className="space-y-1 text-sm">
-            <span className="block">Giây</span>
+          <span className="pb-3 text-3xl font-semibold text-muted-foreground">
+            :
+          </span>
+          <label className="space-y-2 text-center text-xs font-medium text-muted-foreground">
+            <span className="block uppercase tracking-wider">Giây</span>
             <Input
               type="number"
               min="0"
               max="59"
               step="1"
               value={seconds}
+              aria-invalid={Boolean(showValidation && durationError)}
+              disabled={timer.status !== "idle"}
               onChange={(event) => {
                 setSeconds(event.target.value);
                 setShowValidation(true);
               }}
               aria-label={`Số giây cho ${inputLabel}`}
-              className="w-24"
+              className="h-14 text-center font-mono text-2xl font-semibold tabular-nums md:text-2xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </label>
-          {timer.status === "running" ? (
-            <Button variant="outline" onClick={onPause}>
-              Tạm dừng
-            </Button>
-          ) : timer.status === "paused" ? (
-            <Button onClick={onResume}>Tiếp tục</Button>
-          ) : (
-            <Button onClick={handleStart}>
-              {timer.status === "finished" ? "Bắt đầu lại" : "Bắt đầu"}
-            </Button>
-          )}
-          <Button variant="ghost" onClick={handleReset}>
-            Đặt lại
-          </Button>
         </div>
+        {timer.status !== "idle" && (
+          <div className="space-y-1 rounded-xl text-center">
+            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Thời gian còn lại
+            </p>
+            <p className="font-mono text-5xl font-semibold tracking-wider tabular-nums text-foreground">
+              {formatTime(timer.remainingSeconds)}
+            </p>
+          </div>
+        )}
         {showValidation && durationError && (
           <p className="text-sm text-destructive" role="alert">
             {durationError}
           </p>
         )}
-        {timer.status !== "idle" && (
-          <p className="font-mono text-3xl font-semibold" aria-live="off">
-            {formatTime(timer.remainingSeconds)}
-          </p>
-        )}
+        <div className="flex gap-2">
+          {timer.status === "running" ? (
+            <Button className="flex-1" variant="outline" onClick={onPause}>
+              <Pause aria-hidden="true" />
+              Tạm dừng
+            </Button>
+          ) : timer.status === "paused" ? (
+            <Button className="flex-1" onClick={onResume}>
+              <Play aria-hidden="true" />
+              Tiếp tục
+            </Button>
+          ) : (
+            <Button className="flex-1" onClick={handleStart}>
+              <Play aria-hidden="true" />
+              {timer.status === "finished" ? "Bắt đầu lại" : "Bắt đầu"}
+            </Button>
+          )}
+          <Button variant="outline" onClick={handleReset}>
+            <RotateCcw aria-hidden="true" />
+            Đặt lại
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );

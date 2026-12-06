@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { CATEGORIES_API, type Category } from "@/api/category.api";
 import { Button } from "@/components/ui/button";
 import {
@@ -100,7 +100,7 @@ function AdminCategoriesPage() {
     const nextErrors: { name?: string; slug?: string } = {};
 
     if (!cleanName) {
-      nextErrors.name = "Vui lòng nhập tên loại món.";
+      nextErrors.name = "Vui lòng nhập tên danh mục.";
     }
     if (!cleanSlug) {
       nextErrors.slug = "Slug không hợp lệ.";
@@ -121,10 +121,16 @@ function AdminCategoriesPage() {
 
       if (editing) {
         await CATEGORIES_API.update(editing._id, payload);
-        toast.success("Đã cập nhật loại món.");
+        toast.add({
+          type: "success",
+          description: "Đã cập nhật danh mục.",
+        });
       } else {
         await CATEGORIES_API.create(payload);
-        toast.success("Đã thêm loại món.");
+        toast.add({
+          type: "success",
+          description: "Đã thêm danh mục.",
+        });
       }
 
       setFormOpen(false);
@@ -132,9 +138,9 @@ function AdminCategoriesPage() {
     } catch (requestError) {
       const message =
         (requestError as { message?: string })?.message ||
-        "Không thể lưu loại món.";
+        "Không thể lưu danh mục.";
       setFormError(message);
-      toast.error(message);
+      toast.add({ type: "error", description: message, priority: "high" });
     } finally {
       setSaving(false);
     }
@@ -154,35 +160,38 @@ function AdminCategoriesPage() {
     setDeleteError("");
     try {
       await CATEGORIES_API.delete(deleting._id);
-      toast.success("Đã xóa loại món.");
+      toast.add({
+        type: "success",
+        description: "Đã xóa danh mục.",
+      });
       setDeleting(null);
       refetch();
     } catch (requestError) {
       const message =
         (requestError as { message?: string })?.message ||
-        "Không thể xóa loại món.";
+        "Không thể xóa danh mục.";
       setDeleteError(message);
-      toast.error(message);
+      toast.add({ type: "error", description: message, priority: "high" });
     } finally {
       setIsDeleting(false);
     }
   };
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
+    <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-semibold">
-            Quản lý loại món
+          <h1 className="font-heading text-2xl font-bold sm:text-3xl">
+            Quản lý danh mục
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {loading ? "Đang tải..." : `${categories.length} loại món`}
+            {loading ? "Đang tải..." : `${categories.length} danh mục`}
           </p>
         </div>
 
         <Button type="button" onClick={openCreateDialog}>
           <PlusIcon className="size-4" />
-          Thêm loại món
+          Thêm danh mục
         </Button>
       </div>
 
@@ -197,9 +206,9 @@ function AdminCategoriesPage() {
 
       <div className="overflow-hidden rounded-lg border">
         <Table>
-          <TableHeader>
+          <TableHeader className="bg-muted">
             <TableRow>
-              <TableHead>Tên loại món</TableHead>
+              <TableHead>Tên danh mục</TableHead>
               <TableHead>Slug</TableHead>
               <TableHead>Mô tả</TableHead>
               <TableHead className="text-right">Thao tác</TableHead>
@@ -212,7 +221,7 @@ function AdminCategoriesPage() {
               </TableRow>
             ) : categories.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4}>Chưa có loại món nào.</TableCell>
+                <TableCell colSpan={4}>Chưa có danh mục nào.</TableCell>
               </TableRow>
             ) : (
               categories.map((category) => (
@@ -229,20 +238,18 @@ function AdminCategoriesPage() {
                       <Button
                         type="button"
                         variant="outline"
-                        size="sm"
+                        size="icon"
                         onClick={() => openEditDialog(category)}
                       >
-                        <PencilIcon className="size-3.5" />
-                        Sửa
+                        <PencilIcon />
                       </Button>
                       <Button
                         type="button"
                         variant="destructive"
-                        size="sm"
+                        size="icon"
                         onClick={() => openDeleteDialog(category)}
                       >
-                        <Trash2Icon className="size-3.5" />
-                        Xóa
+                        <Trash2Icon />
                       </Button>
                     </div>
                   </TableCell>
@@ -257,16 +264,16 @@ function AdminCategoriesPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {editing ? "Chỉnh sửa loại món" : "Thêm loại món mới"}
+              {editing ? "Chỉnh sửa danh mục" : "Thêm danh mục mới"}
             </DialogTitle>
             <DialogDescription>
-              Nhập thông tin tên, slug và mô tả cho loại món ăn.
+              Nhập thông tin tên, slug và mô tả cho danh mục ăn.
             </DialogDescription>
           </DialogHeader>
 
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div className="space-y-1.5">
-              <Label htmlFor="category-name">Tên loại món</Label>
+              <Label htmlFor="category-name">Tên danh mục</Label>
               <Input
                 id="category-name"
                 placeholder="Ví dụ: Món nướng"
@@ -298,7 +305,7 @@ function AdminCategoriesPage() {
               <Label htmlFor="category-description">Mô tả</Label>
               <Textarea
                 id="category-description"
-                placeholder="Mô tả ngắn về loại món (tùy chọn)"
+                placeholder="Mô tả ngắn về danh mục (tùy chọn)"
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
               />
@@ -324,7 +331,7 @@ function AdminCategoriesPage() {
                   ? "Đang lưu..."
                   : editing
                     ? "Lưu thay đổi"
-                    : "Tạo loại món"}
+                    : "Tạo danh mục"}
               </Button>
             </DialogFooter>
           </form>
@@ -342,9 +349,9 @@ function AdminCategoriesPage() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Xác nhận xóa loại món</DialogTitle>
+            <DialogTitle>Xác nhận xóa danh mục</DialogTitle>
             <DialogDescription>
-              Bạn có chắc chắn muốn xóa loại món{" "}
+              Bạn có chắc chắn muốn xóa danh mục{" "}
               <span className="font-medium text-foreground">
                 {deleting?.name}
               </span>
@@ -384,7 +391,7 @@ function AdminCategoriesPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </main>
+    </section>
   );
 }
 

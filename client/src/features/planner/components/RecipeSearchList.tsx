@@ -94,6 +94,7 @@ function RecipeSearchList({
                 size="sm"
                 variant={isSelected ? "secondary" : "default"}
                 aria-pressed={isSelected}
+                disabled={isSelected}
                 onClick={() => onPick(recipe._id)}
               >
                 {isSelected ? "Đang chọn" : "Chọn"}

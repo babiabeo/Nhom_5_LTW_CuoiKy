@@ -50,7 +50,7 @@ function UserProfilePage() {
 
   if (loadingProfile) {
     return (
-      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
+      <section className="space-y-6">
         <Card>
           <CardContent className="flex items-center gap-4 py-6">
             <Skeleton className="size-12 rounded-full" />
@@ -60,13 +60,13 @@ function UserProfilePage() {
             </div>
           </CardContent>
         </Card>
-      </main>
+      </section>
     );
   }
 
   if (profileError || !profile) {
     return (
-      <main className="mx-auto w-full max-w-6xl px-4 py-8">
+      <section>
         <EmptyState
           title="Không tìm thấy người dùng"
           description={profileError || "Hồ sơ người dùng không tồn tại."}
@@ -80,14 +80,14 @@ function UserProfilePage() {
             Thử lại
           </Button>
         </div>
-      </main>
+      </section>
     );
   }
 
   const initial = profile.name.trim().charAt(0).toUpperCase() || "U";
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8">
+    <section className="space-y-6">
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-4 py-6">
           <div className="flex items-center gap-4">
@@ -113,7 +113,7 @@ function UserProfilePage() {
 
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <UtensilsIcon className="size-4" />
-            <span>{total} công thức đã đăng</span>
+            <span>Đã đăng {total} công thức</span>
           </div>
         </CardContent>
       </Card>
@@ -202,7 +202,7 @@ function UserProfilePage() {
           </>
         )}
       </section>
-    </main>
+    </section>
   );
 }
 

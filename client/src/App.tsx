@@ -5,7 +5,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { FavoritesProvider } from "@/features/social/FavoritesContext";
 import { router } from "@/app/router";
 import { store } from "@/app/store";
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ui/toast";
 
 export default function App() {
   return (
