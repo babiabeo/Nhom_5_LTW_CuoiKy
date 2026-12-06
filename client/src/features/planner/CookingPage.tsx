@@ -1,22 +1,18 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { RECIPES_API } from "@/api/recipe.api";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useFetch } from "@/hooks/useFetch";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
-import { RunningTimers } from "./components/RunningTimers";
 import { SoundToggle } from "./components/SoundToggle";
 import { StepNavigator } from "./components/StepNavigator";
-import { StepTimer } from "./components/StepTimer";
 import { TimerControls } from "./components/TimerControls";
 import { useStepTimerAlerts } from "./hooks/useStepTimerAlerts";
 import { useStepTimers } from "./hooks/useStepTimers";
 import { prepareAlarm } from "./utils/alarmSound";
+import { parseStepMinutes } from "./utils/parseStepMinutes";
+import { Button } from "@/components/ui/button";
+import { ArrowLeftIcon } from "lucide-react";
 
 function CookingPage() {
   const { recipeId } = useParams();
@@ -39,7 +35,6 @@ function CookingPage() {
     recipe?.steps ?? [],
     recipe?.title ?? "",
     soundOn,
-    setStepIndex,
   );
   const { timers, startTimer, pauseTimer, resumeTimer, resetTimer } =
     useStepTimers(stepCount + 1, recipeId ?? "", handleTimerFinish);
@@ -48,12 +43,14 @@ function CookingPage() {
 
   if (error || !recipe) {
     return (
-      <main className="mx-auto max-w-2xl space-y-4 px-4 py-8">
-        <p className="text-destructive">{error ?? "Không tìm thấy công thức."}</p>
+      <section className="space-y-6">
+        <p className="text-destructive">
+          {error ?? "Không tìm thấy công thức."}
+        </p>
         <Link to="/meal-plan" className="text-primary hover:underline">
           Quay lại thực đơn
         </Link>
-      </main>
+      </section>
     );
   }
 
@@ -87,49 +84,22 @@ function CookingPage() {
 
     setTimerMode(nextMode);
   };
-  const runningStepTimers = timers.flatMap((timer, index) =>
-    index < totalTimerIndex &&
-    (timer.status === "running" || timer.status === "paused")
-      ? [
-          {
-            timerIndex: index,
-            stepIndex: index,
-            label: `Bước ${recipe.steps[index].stepNumber}`,
-            remainingSeconds: timer.remainingSeconds,
-            status: timer.status,
-          },
-        ]
-      : [],
-  );
   const totalTimer = timers[totalTimerIndex];
-  const runningTotalTimers =
-    totalTimer?.status === "running" || totalTimer?.status === "paused"
-      ? [
-          {
-            timerIndex: totalTimerIndex,
-            stepIndex: null,
-            label: "Cả món",
-            remainingSeconds: totalTimer.remainingSeconds,
-            status: totalTimer.status,
-          },
-        ]
-      : [];
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6 px-4 py-8">
-      <Link to="/meal-plan" className="text-sm text-primary hover:underline">
+    <section className="space-y-6">
+      <Button
+        variant="ghost"
+        nativeButton={false}
+        render={<Link to={`/recipes/${recipeId}`} />}
+      >
+        <ArrowLeftIcon data-icon="inline-start" />
+        Quay lại món
+      </Button>
+      {/* <Link to="/meal-plan" className="text-sm text-primary hover:underline">
         ← Thực đơn tuần
-      </Link>
+      </Link> */}
       <h1 className="font-heading text-3xl font-bold">{recipe.title}</h1>
-      <div className="flex justify-end">
-        <SoundToggle
-          enabled={soundOn}
-          onToggle={() => {
-            if (!soundOn) prepareAlarm();
-            setSoundOn(!soundOn);
-          }}
-        />
-      </div>
       <Tabs
         value={timerMode}
         onValueChange={(value) => {
@@ -137,37 +107,41 @@ function CookingPage() {
         }}
         className="space-y-4"
       >
-        <TabsList>
-          <TabsTrigger value="total">Hẹn tổng</TabsTrigger>
-          <TabsTrigger value="steps">Hẹn các bước</TabsTrigger>
-        </TabsList>
+        <div className="flex justify-between">
+          <TabsList>
+            <TabsTrigger value="total">Hẹn tổng</TabsTrigger>
+            <TabsTrigger value="steps">Hẹn từng bước</TabsTrigger>
+          </TabsList>
+          <SoundToggle
+            enabled={soundOn}
+            onToggle={() => {
+              if (!soundOn) prepareAlarm();
+              setSoundOn(!soundOn);
+            }}
+          />
+        </div>
         <TabsContent
           value="total"
           hidden={timerMode !== "total"}
-          className="space-y-6"
+          className="flex flex-col lg:flex-row-reverse gap-6"
         >
           <TimerControls
-            title="Hẹn giờ tổng thời gian nấu cả món"
+            title="Hẹn giờ nấu cả món"
             inputLabel="tổng thời gian nấu cả món"
             suggestedMinutes={recipe.cookingTime}
-            timer={totalTimer ?? {
-              status: "idle",
-              remainingSeconds: 0,
-              endsAt: null,
-            }}
+            timer={
+              totalTimer ?? {
+                status: "idle",
+                remainingSeconds: 0,
+                endsAt: null,
+              }
+            }
             onStart={(durationSeconds) =>
               handleStart(totalTimerIndex, durationSeconds)
             }
             onPause={() => pauseTimer(totalTimerIndex)}
             onResume={() => handleResume(totalTimerIndex)}
             onReset={() => handleReset(totalTimerIndex)}
-          />
-          <RunningTimers
-            timers={runningTotalTimers}
-            onNavigate={setStepIndex}
-            onPause={pauseTimer}
-            onResume={handleResume}
-            onStop={handleReset}
           />
           <StepNavigator
             steps={recipe.steps}
@@ -178,43 +152,36 @@ function CookingPage() {
         <TabsContent
           value="steps"
           hidden={timerMode !== "steps"}
-          className="space-y-6"
+          className="flex flex-col lg:flex-row-reverse gap-6"
         >
-          <RunningTimers
-            timers={runningStepTimers}
-            onNavigate={setStepIndex}
-            onPause={pauseTimer}
-            onResume={handleResume}
-            onStop={handleReset}
-          />
+          {recipe.steps.map((step, index) => (
+            <TimerControls
+              key={`${step.stepNumber}-${index}`}
+              hidden={activeStepIndex !== index}
+              title={`Hẹn giờ nấu bước ${step.stepNumber}`}
+              inputLabel={`bước ${step.stepNumber}`}
+              suggestedMinutes={parseStepMinutes(step.instruction) ?? 1}
+              timer={
+                timers[index] ?? {
+                  status: "idle",
+                  remainingSeconds: 0,
+                  endsAt: null,
+                }
+              }
+              onStart={(durationSeconds) => handleStart(index, durationSeconds)}
+              onPause={() => pauseTimer(index)}
+              onResume={() => handleResume(index)}
+              onReset={() => handleReset(index)}
+            />
+          ))}
           <StepNavigator
             steps={recipe.steps}
             stepIndex={activeStepIndex}
             onStepChange={setStepIndex}
           />
-          {recipe.steps.map((step, index) => (
-            <div
-              key={`${step.stepNumber}-${index}`}
-              hidden={activeStepIndex !== index}
-            >
-              <StepTimer
-                stepNumber={step.stepNumber}
-                instruction={step.instruction}
-                timer={timers[index] ?? {
-                  status: "idle",
-                  remainingSeconds: 0,
-                  endsAt: null,
-                }}
-                onStart={(durationSeconds) => handleStart(index, durationSeconds)}
-                onPause={() => pauseTimer(index)}
-                onResume={() => handleResume(index)}
-                onReset={() => handleReset(index)}
-              />
-            </div>
-          ))}
         </TabsContent>
       </Tabs>
-    </main>
+    </section>
   );
 }
 

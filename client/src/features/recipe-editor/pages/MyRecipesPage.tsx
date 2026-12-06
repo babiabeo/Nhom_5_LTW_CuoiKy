@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { RECIPES_API } from "@/api/recipe.api";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { RecipeCard } from "@/components/shared/RecipeCard";
@@ -25,7 +25,6 @@ type StatusFilter = "all" | "pending" | "approved" | "rejected";
 
 export function MyRecipesPage() {
   const { user } = useAuth();
-  const navigate = useNavigate();
 
   const [status, setStatus] = useState<StatusFilter>("all");
   const [page, setPage] = useState(1);
@@ -48,7 +47,7 @@ export function MyRecipesPage() {
 
   useEffect(() => {
     if (error) {
-      toast.error(error);
+      toast.add({ type: "error", description: error, priority: "high" });
     }
   }, [error]);
 
@@ -59,31 +58,39 @@ export function MyRecipesPage() {
     setDeletingId(id);
     try {
       await RECIPES_API.delete(id);
-      toast.success("Đã xóa công thức.");
+      toast.add({
+        type: "success",
+        description: "Đã xóa công thức.",
+      });
       if (recipes.length === 1 && page > 1) {
         setPage((prev) => prev - 1);
       } else {
         refetch();
       }
     } catch (requestError) {
-      toast.error(
-        (requestError as { message?: string })?.message ||
+      toast.add({
+        type: "error",
+        description:
+          (requestError as { message?: string })?.message ||
           "Không thể xóa công thức.",
-      );
+        priority: "high",
+      });
     } finally {
       setDeletingId(null);
     }
   };
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
+    <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-2xl font-semibold">
+          <h1 className="font-heading text-2xl font-bold sm:text-3xl">
             Công thức của tôi
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Quản lý các công thức bạn đã đăng và theo dõi trạng thái duyệt.
+            {loading
+              ? "Đang tải công thức..."
+              : `${recipes.length} công thức`}
           </p>
         </div>
 
@@ -112,12 +119,8 @@ export function MyRecipesPage() {
         <p className="text-sm text-muted-foreground">Đang tải công thức...</p>
       ) : recipes.length === 0 ? (
         <EmptyState
-          title="Chưa có công thức nào"
-          description="Bạn chưa có công thức nào trong mục này."
-          action={{
-            label: "Tạo công thức đầu tiên",
-            onClick: () => navigate("/recipes/new"),
-          }}
+          title="Không có công thức nào"
+          description="Bạn không có công thức nào trong mục này."
         />
       ) : (
         <>
@@ -197,6 +200,6 @@ export function MyRecipesPage() {
           </div>
         </>
       )}
-    </main>
+    </section>
   );
 }

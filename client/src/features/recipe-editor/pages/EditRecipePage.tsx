@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { RECIPES_API } from "@/api/recipe.api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFetch } from "@/hooks/useFetch";
@@ -32,14 +32,22 @@ export function EditRecipePage() {
 
   useEffect(() => {
     if (error) {
-      toast.error(error || "Không tìm thấy công thức.");
+      toast.add({
+        type: "error",
+        description: error || "Không tìm thấy công thức.",
+        priority: "high",
+      });
       navigate("/recipes", { replace: true });
     }
   }, [error, navigate]);
 
   useEffect(() => {
     if (recipe && user && !isAuthorized) {
-      toast.error("Bạn không có quyền chỉnh sửa công thức này.");
+      toast.add({
+        type: "error",
+        description: "Bạn không có quyền chỉnh sửa công thức này.",
+        priority: "high",
+      });
       navigate("/recipes", { replace: true });
     }
   }, [recipe, user, isAuthorized, navigate]);
@@ -58,13 +66,19 @@ export function EditRecipePage() {
         steps: values.steps,
         ...(values.image ? { image: values.image } : {}),
       });
-      toast.success("Đã cập nhật công thức.");
+      toast.add({
+        type: "success",
+        description: "Đã cập nhật công thức.",
+      });
       navigate(`/recipes/${recipeId}`);
     } catch (requestError) {
-      toast.error(
-        (requestError as { message?: string })?.message ||
+      toast.add({
+        type: "error",
+        description:
+          (requestError as { message?: string })?.message ||
           "Không thể cập nhật công thức.",
-      );
+        priority: "high",
+      });
     } finally {
       setSubmitting(false);
     }
@@ -72,9 +86,9 @@ export function EditRecipePage() {
 
   if (loading) {
     return (
-      <main className="mx-auto w-full max-w-3xl px-4 py-8 text-sm text-muted-foreground">
+      <section className="text-sm text-muted-foreground">
         Đang tải dữ liệu công thức...
-      </main>
+      </section>
     );
   }
 
@@ -83,7 +97,7 @@ export function EditRecipePage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8">
+    <section className="space-y-6">
       <div>
         <h1 className="font-heading text-2xl font-semibold">
           Chỉnh sửa công thức
@@ -98,6 +112,6 @@ export function EditRecipePage() {
         onSubmit={handleUpdate}
         onCancel={() => navigate(-1)}
       />
-    </main>
+    </section>
   );
 }

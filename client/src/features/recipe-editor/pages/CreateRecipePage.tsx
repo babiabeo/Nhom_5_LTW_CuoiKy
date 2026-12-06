@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { RECIPES_API } from "@/api/recipe.api";
 import {
   RecipeForm,
@@ -25,20 +25,26 @@ export function CreateRecipePage() {
         steps: values.steps,
         image: values.image,
       });
-      toast.success("Đã gửi công thức thành công, vui lòng chờ duyệt.");
+      toast.add({
+        type: "success",
+        description: "Đã gửi công thức thành công, vui lòng chờ duyệt.",
+      });
       navigate(`/recipes/${created._id}`);
     } catch (requestError) {
-      toast.error(
-        (requestError as { message?: string })?.message ||
+      toast.add({
+        type: "error",
+        description:
+          (requestError as { message?: string })?.message ||
           "Không thể tạo công thức.",
-      );
+        priority: "high",
+      });
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8">
+    <section className="space-y-6">
       <div>
         <h1 className="font-heading text-2xl font-semibold">
           Tạo công thức mới
@@ -54,6 +60,6 @@ export function CreateRecipePage() {
         onSubmit={handleCreate}
         onCancel={() => navigate(-1)}
       />
-    </main>
+    </section>
   );
 }

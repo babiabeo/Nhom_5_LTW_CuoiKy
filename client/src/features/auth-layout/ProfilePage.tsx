@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -43,7 +43,10 @@ function ProfilePage() {
     setSaving(true);
     try {
       await updateName(name.trim());
-      toast.success("Đã cập nhật hồ sơ.");
+      toast.add({
+        type: "success",
+        description: "Đã cập nhật hồ sơ.",
+      });
     } catch (requestError) {
       setError(
         (requestError as { message?: string })?.message ||
@@ -77,12 +80,12 @@ function ProfilePage() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-10">
+    <section className="mx-auto w-full max-w-2xl">
       <Card>
         <CardHeader>
           <CardTitle>Hồ sơ cá nhân</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-8">
+        <CardContent className="space-y-3">
           <form className="space-y-4" onSubmit={handleUpdate}>
             <div className="space-y-2">
               <Label htmlFor="profile-name">Họ tên</Label>
@@ -104,7 +107,7 @@ function ProfilePage() {
             </Button>
           </form>
 
-          <section className="space-y-3 border-t pt-6">
+          <section className="space-y-3 border-t pt-3">
             <h2 className="font-medium">Xóa tài khoản</h2>
             <p className="text-sm text-muted-foreground">
               Công thức và thực đơn của bạn cũng sẽ bị xóa.
@@ -155,7 +158,7 @@ function ProfilePage() {
           </section>
         </CardContent>
       </Card>
-    </main>
+    </section>
   );
 }
 

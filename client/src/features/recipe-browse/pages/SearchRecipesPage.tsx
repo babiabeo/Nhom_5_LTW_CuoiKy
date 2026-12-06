@@ -10,18 +10,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFetch } from "@/hooks/useFetch";
-import { useDebounce } from "../useDebounce";
-
-const QUICK_INGREDIENTS = [
-  "Thịt gà",
-  "Trứng",
-  "Cà chua",
-  "Hành lá",
-  "Tỏi",
-  "Thịt bò",
-  "Đậu phụ",
-  "Khoai tây",
-];
+import { useDebounce } from "@/hooks/useDebounce";
+import { Kbd } from "@/components/ui/kbd";
 
 export function SearchRecipesPage() {
   const [ingredients, setIngredients] = useState<string[]>([]);
@@ -104,20 +94,23 @@ export function SearchRecipesPage() {
   }, [suggestQuery.data, debouncedIngredients.length]);
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
+    <section className="space-y-6">
       <div className="space-y-1">
         <h1 className="font-heading text-2xl font-bold sm:text-3xl">
           Tìm công thức theo nguyên liệu
         </h1>
         <p className="text-sm text-muted-foreground">
-          Nhập những nguyên liệu bạn đang có, nhấn Enter hoặc dấu phẩy để thêm
-          vào danh sách tìm kiếm.
+          Nhập những nguyên liệu bạn đang có, nhấn <Kbd>Enter</Kbd> hoặc{" "}
+          <Kbd>,</Kbd> (dấu phẩy) để thêm vào danh sách tìm kiếm.
         </p>
       </div>
 
       <Card>
         <CardContent className="space-y-4">
-          <form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row">
+          <form
+            onSubmit={handleSubmit}
+            className="flex flex-col gap-2 sm:flex-row"
+          >
             <div className="relative flex-1">
               <SearchIcon
                 className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
@@ -170,27 +163,6 @@ export function SearchRecipesPage() {
               </Button>
             </div>
           )}
-
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="text-xs text-muted-foreground">Gợi ý nhanh:</span>
-            {QUICK_INGREDIENTS.map((item) => {
-              const selected = ingredients.some(
-                (current) => current.toLowerCase() === item.toLowerCase(),
-              );
-              return (
-                <Button
-                  key={item}
-                  type="button"
-                  size="xs"
-                  variant={selected ? "secondary" : "outline"}
-                  disabled={selected}
-                  onClick={() => addIngredientsFromText(item)}
-                >
-                  + {item}
-                </Button>
-              );
-            })}
-          </div>
         </CardContent>
       </Card>
 
@@ -224,7 +196,8 @@ export function SearchRecipesPage() {
       ) : (
         <section className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Tìm thấy <strong className="text-foreground">{sortedRecipes.length}</strong>{" "}
+            Tìm thấy{" "}
+            <strong className="text-foreground">{sortedRecipes.length}</strong>{" "}
             công thức phù hợp (ưu tiên món khớp nhiều nguyên liệu nhất)
           </p>
 
@@ -245,8 +218,8 @@ export function SearchRecipesPage() {
                   <div className="space-y-1.5 rounded-lg border bg-card px-3 py-2">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-medium text-primary">
-                        Khớp {recipe.matchCount}/{recipe.totalIngredients} nguyên
-                        liệu
+                        Khớp {recipe.matchCount}/{recipe.totalIngredients}{" "}
+                        nguyên liệu
                       </span>
                       <span className="tabular-nums text-muted-foreground">
                         {ratio}%
@@ -271,6 +244,6 @@ export function SearchRecipesPage() {
           </div>
         </section>
       )}
-    </main>
+    </section>
   );
 }

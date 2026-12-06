@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { EyeIcon, EyeOffIcon, StarIcon, Trash2Icon } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { cn } from "cn";
 import { RECIPES_API, type Review } from "@/api/recipe.api";
 import { StarDisplay } from "@/components/shared/StarDisplay";
@@ -68,7 +68,10 @@ function ReviewSection({ recipeId, authorId, onChanged }: ReviewSectionProps) {
       });
       setRating(0);
       setComment("");
-      toast.success("Đã gửi đánh giá.");
+      toast.add({
+        type: "success",
+        description: "Đã gửi đánh giá.",
+      });
       refetch();
       onChanged?.();
     } catch (requestError) {
@@ -78,7 +81,11 @@ function ReviewSection({ recipeId, authorId, onChanged }: ReviewSectionProps) {
           ? err.message || "Bạn đã đánh giá công thức này rồi."
           : err?.message || "Không thể gửi đánh giá.";
       setFormError(message);
-      toast.error(message);
+      toast.add({
+        type: "error",
+        description: message,
+        priority: "high",
+      });
     } finally {
       setSubmitting(false);
     }
@@ -88,14 +95,20 @@ function ReviewSection({ recipeId, authorId, onChanged }: ReviewSectionProps) {
     setDeletingId(reviewId);
     try {
       await RECIPES_API.deleteReview(recipeId, reviewId);
-      toast.success("Đã xóa đánh giá.");
+      toast.add({
+        type: "success",
+        description: "Đã xóa đánh giá.",
+      });
       refetch();
       onChanged?.();
     } catch (requestError) {
-      toast.error(
-        (requestError as { message?: string })?.message ||
+      toast.add({
+        type: "error",
+        description:
+          (requestError as { message?: string })?.message ||
           "Không thể xóa đánh giá.",
-      );
+        priority: "high",
+      });
     } finally {
       setDeletingId(null);
     }
@@ -108,16 +121,20 @@ function ReviewSection({ recipeId, authorId, onChanged }: ReviewSectionProps) {
         recipeId,
         reviewId,
       );
-      toast.success(
-        updated.isHidden ? "Đã ẩn đánh giá." : "Đã hiện đánh giá.",
-      );
+      toast.add({
+        type: "success",
+        description: updated.isHidden ? "Đã ẩn đánh giá." : "Đã hiện đánh giá.",
+      });
       refetch();
       onChanged?.();
     } catch (requestError) {
-      toast.error(
-        (requestError as { message?: string })?.message ||
+      toast.add({
+        type: "error",
+        description:
+          (requestError as { message?: string })?.message ||
           "Không thể thay đổi trạng thái đánh giá.",
-      );
+        priority: "high",
+      });
     } finally {
       setTogglingId(null);
     }
@@ -158,7 +175,6 @@ function ReviewSection({ recipeId, authorId, onChanged }: ReviewSectionProps) {
           <CardContent>
             <form className="space-y-4" onSubmit={handleSubmit}>
               <div className="space-y-2">
-                <Label>Số sao</Label>
                 <div className="flex items-center gap-1">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
@@ -265,6 +281,11 @@ function ReviewSection({ recipeId, authorId, onChanged }: ReviewSectionProps) {
                         <span className="text-xs text-muted-foreground">
                           {new Date(review.createdAt).toLocaleDateString(
                             "vi-VN",
+                            {
+                              day: "2-digit",
+                              month: "2-digit",
+                              year: "numeric",
+                            },
                           )}
                         </span>
                         {review.isHidden && (
@@ -281,17 +302,17 @@ function ReviewSection({ recipeId, authorId, onChanged }: ReviewSectionProps) {
                           variant="outline"
                           size="sm"
                           disabled={togglingId === review._id}
-                          onClick={() => void handleToggleVisibility(review._id)}
+                          onClick={() => handleToggleVisibility(review._id)}
                         >
                           {review.isHidden ? (
                             <>
                               <EyeIcon className="size-3.5" />
-                              Hiện đánh giá
+                              Hiện
                             </>
                           ) : (
                             <>
                               <EyeOffIcon className="size-3.5" />
-                              Ẩn đánh giá
+                              Ẩn
                             </>
                           )}
                         </Button>

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { USERS_API } from "@/api/user.api";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -57,10 +57,13 @@ function FavoritesProvider({ children }: { children: ReactNode }) {
       setState({ userId: user._id, ids: result.favorites });
     } catch (error) {
       setState({ userId: user._id, ids: previousIds });
-      toast.error(
-        (error as { message?: string })?.message ||
+      toast.add({
+        type: "error",
+        description:
+          (error as { message?: string })?.message ||
           "Không thể cập nhật danh sách yêu thích.",
-      );
+        priority: "high",
+      });
     }
   };
 

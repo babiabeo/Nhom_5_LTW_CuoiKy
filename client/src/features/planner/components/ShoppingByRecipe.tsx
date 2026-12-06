@@ -20,7 +20,7 @@ function ShoppingByRecipe({ recipes }: ShoppingByRecipeProps) {
     <ul className="space-y-3">
       {recipes.map((recipe) => (
         <li key={recipe.recipeId} className="rounded-md border p-4">
-          <h3 className="font-semibold">{recipe.title}</h3>
+          <h3 className="font-semibold text-xl">{recipe.title}</h3>
           <p className="mt-1 text-sm text-muted-foreground">
             Dùng ở: {recipe.locations.join(", ")}
             {recipe.mealCount > 1 && ` (x${recipe.mealCount} bữa)`}

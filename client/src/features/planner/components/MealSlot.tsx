@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { Plus, Replace, Trash2 } from "lucide-react";
+import { Plus, Replace, X } from "lucide-react";
 import type { PlannedRecipe } from "@/api/user.api";
 import { Button } from "@/components/ui/button";
 
@@ -25,17 +25,14 @@ function MealSlot({ recipe, onChoose, onRemove }: MealSlotProps) {
   }
 
   return (
-    <div className="flex items-start justify-between gap-2">
-      <Link
-        to={`/recipes/${recipe._id}/cook`}
-        className="font-medium hover:underline"
-      >
+    <div className="flex w-fit items-center gap-2 py-1 pl-2 pr-1 rounded-lg text-xs bg-secondary">
+      <Link to={`/recipes/${recipe._id}`} className="hover:underline font-semibold text-secondary-foreground">
         {recipe.title}
       </Link>
-      <div className="flex shrink-0 gap-1 print:hidden">
+      <div className="flex gap-1 print:hidden items-center">
         <Button
-          size="icon-lg"
-          variant="secondary"
+          size="icon-sm"
+          variant="outline"
           title="Đổi món"
           aria-label={`Đổi món ${recipe.title}`}
           onClick={onChoose}
@@ -43,13 +40,13 @@ function MealSlot({ recipe, onChoose, onRemove }: MealSlotProps) {
           <Replace />
         </Button>
         <Button
-          size="icon-lg"
+          size="icon-sm"
           variant="destructive"
           title="Bỏ món"
           aria-label={`Bỏ món ${recipe.title}`}
           onClick={onRemove}
         >
-          <Trash2 />
+          <X />
         </Button>
       </div>
     </div>

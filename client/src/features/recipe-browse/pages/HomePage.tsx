@@ -46,7 +46,7 @@ function RecipeSection({
   const Icon = icon === "featured" ? FlameIcon : SparklesIcon;
 
   return (
-    <section className="space-y-5">
+    <section className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
           <h2 className="inline-flex items-center gap-2 font-heading text-xl font-bold">
@@ -107,7 +107,7 @@ export function HomePage() {
   );
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-12 px-4 py-8">
+    <section className="space-y-12">
       <section className="rounded-xl border bg-muted/40 p-6 sm:p-10">
         <div className="max-w-2xl space-y-4">
           <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
@@ -164,6 +164,6 @@ export function HomePage() {
         viewAllTo="/recipes?sort=newest"
         onRetry={newest.refetch}
       />
-    </main>
+    </section>
   );
 }
