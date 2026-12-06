@@ -106,7 +106,11 @@ function UserProfilePage() {
               <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
                 <CalendarIcon className="size-3.5" />
                 Tham gia từ{" "}
-                {new Date(profile.createdAt).toLocaleDateString("vi-VN")}
+                {new Date(profile.createdAt).toLocaleDateString("vi-VN", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                })}
               </p>
             </div>
           </div>

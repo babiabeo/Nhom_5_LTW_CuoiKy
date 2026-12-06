@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { toast } from "@/components/ui/toast";
 import { RECIPES_API } from "@/api/recipe.api";
@@ -25,7 +25,6 @@ type StatusFilter = "all" | "pending" | "approved" | "rejected";
 
 export function MyRecipesPage() {
   const { user } = useAuth();
-  const navigate = useNavigate();
 
   const [status, setStatus] = useState<StatusFilter>("all");
   const [page, setPage] = useState(1);

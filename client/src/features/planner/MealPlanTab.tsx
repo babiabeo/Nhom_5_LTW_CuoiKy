@@ -91,9 +91,7 @@ function MealPlanTab() {
             <TableRow>
               <TableHead>Ngày</TableHead>
               {MEAL_KEYS.map((meal) => (
-                <TableHead key={meal}>
-                  {MEAL_LABELS[meal]}
-                </TableHead>
+                <TableHead key={meal}>{MEAL_LABELS[meal]}</TableHead>
               ))}
             </TableRow>
           </TableHeader>
@@ -160,7 +158,17 @@ function MealPlanTab() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-        <p className="italic print:hidden">Cập nhật lúc {new Date(plan.updatedAt).toLocaleString()}</p>
+        <p className="italic print:hidden">
+          Cập nhật lúc{" "}
+          {new Date(plan.updatedAt).toLocaleString("vi-VN", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          })}
+        </p>
       </div>
       {target && (
         <RecipePickerDialog

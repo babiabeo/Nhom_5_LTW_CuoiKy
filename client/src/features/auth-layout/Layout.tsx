@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from "react-router";
+import { Link, NavLink, Outlet, useNavigate } from "react-router";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { Button } from "@/components/ui/button";
@@ -155,8 +155,12 @@ function Layout() {
                   </div>
                 </SidebarMenuButton>
                 <SidebarMenuAction
-                  className="mt-3 mr-3"
-                  render={<NavLink to={`/profile`} />}
+                  className="mt-1.5 mr-1 size-8"
+                  render={
+                    <Button variant="ghost" size="icon-lg" onClick={() => navigate("/profile")}>
+                      <Settings />
+                    </Button>
+                  }
                 >
                   <Settings />
                 </SidebarMenuAction>

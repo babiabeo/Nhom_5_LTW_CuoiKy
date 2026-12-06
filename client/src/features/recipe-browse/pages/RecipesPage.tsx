@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { FilterXIcon, SearchIcon, UtensilsIcon } from "lucide-react";
+import { FilterXIcon, SearchIcon } from "lucide-react";
 import { CATEGORIES_API } from "@/api/category.api";
 import { RECIPES_API, type RecipeSummary } from "@/api/recipe.api";
 import { EmptyState } from "@/components/shared/EmptyState";

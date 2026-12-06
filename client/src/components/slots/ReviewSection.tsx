@@ -279,7 +279,14 @@ function ReviewSection({ recipeId, authorId, onChanged }: ReviewSectionProps) {
                           <span className="font-medium">Người dùng</span>
                         )}
                         <span className="text-xs text-muted-foreground">
-                          {new Date(review.createdAt).toLocaleString()}
+                          {new Date(review.createdAt).toLocaleDateString(
+                            "vi-VN",
+                            {
+                              day: "2-digit",
+                              month: "2-digit",
+                              year: "numeric",
+                            },
+                          )}
                         </span>
                         {review.isHidden && (
                           <Badge variant="secondary">Đã ẩn</Badge>
