@@ -52,7 +52,7 @@ export function RecipeCard({
   return (
     <Card
       className={cn(
-        "h-auto flex-row-reverse gap-0 border border-[color-mix(in_oklch,var(--border)_76%,transparent)] pt-0 pb-0 transition-[border-color] duration-300 hover:border-[color-mix(in_oklch,var(--primary)_30%,var(--border))] motion-reduce:transition-none sm:h-full sm:flex-col sm:gap-(--card-spacing) sm:pb-(--card-spacing)",
+        "h-auto flex-row-reverse gap-0 py-0 border border-[color-mix(in_oklch,var(--border)_76%,transparent)] transition-[border-color] duration-300 hover:border-[color-mix(in_oklch,var(--primary)_30%,var(--border))] motion-reduce:transition-none sm:h-full sm:flex-col sm:gap-(--card-spacing) sm:pb-(--card-spacing)",
         optionDeleteHandle && "min-h-[118px]",
         className,
       )}
@@ -60,7 +60,7 @@ export function RecipeCard({
     >
       <div
         className={cn(
-          "relative shrink-0 overflow-hidden w-30 sm:aspect-4/3 sm:h-auto sm:w-full sm:self-stretch",
+          "relative shrink-0 overflow-hidden w-30 sm:aspect-4/3 sm:w-full sm:-mt-4",
         )}
       >
         {recipe.imageUrl ? (
@@ -99,7 +99,10 @@ export function RecipeCard({
               <Badge variant="secondary" className={recipeBadgeClassName}>
                 {recipe.cookingTime} phút
               </Badge>
-              <Badge variant="secondary" className={cn("hidden sm:block", recipeBadgeClassName)}>
+              <Badge
+                variant="secondary"
+                className={cn("hidden sm:block", recipeBadgeClassName)}
+              >
                 {recipe.category.name}
               </Badge>
             </div>
