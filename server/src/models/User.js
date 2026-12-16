@@ -20,6 +20,11 @@ const userSchema = new mongoose.Schema(
       minlength: [6, "Mật khẩu phải có ít nhất 6 ký tự"],
       select: false,
     },
+    avatarUrl: {
+      type: String,
+      default: null,
+      trim: true,
+    },
     role: {
       type: String,
       enum: ["user", "admin"],

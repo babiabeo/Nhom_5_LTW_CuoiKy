@@ -43,7 +43,7 @@ export async function getRecipeReviews(req, res, next) {
     }
 
     const reviews = await Review.find(filter)
-      .populate("user", "name role")
+      .populate("user", "name role avatarUrl")
       .sort({ createdAt: -1 })
       .lean();
 
@@ -98,7 +98,7 @@ export async function createRecipeReview(req, res, next) {
     });
 
     await recalculateRecipeRating(id);
-    await newReview.populate("user", "name role");
+    await newReview.populate("user", "name role avatarUrl");
 
     return res.status(201).json(successJson(newReview));
   } catch (error) {
@@ -138,7 +138,7 @@ export async function toggleReviewVisibility(req, res, next) {
     await review.save();
 
     await recalculateRecipeRating(id);
-    await review.populate("user", "name role");
+    await review.populate("user", "name role avatarUrl");
 
     return res.status(200).json(successJson(review));
   } catch (error) {

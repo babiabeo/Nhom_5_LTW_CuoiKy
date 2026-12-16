@@ -107,7 +107,7 @@ export async function getAllRecipes(req, res, next) {
 
     const [recipes, total] = await Promise.all([
       Recipe.find(filter)
-        .populate("author", "name role")
+        .populate("author", "name role avatarUrl")
         .populate("category", "name slug")
         .select("-ingredients -steps -createdAt -updatedAt")
         .sort(sortOption)
@@ -263,7 +263,7 @@ export async function getSuggestedRecipes(req, res, next) {
 export async function getRecipe(req, res, next) {
   try {
     const recipe = await Recipe.findById(req.params.id)
-      .populate("author", "name role")
+      .populate("author", "name role avatarUrl")
       .populate("category", "name slug")
       .lean();
     if (!recipe) {
@@ -339,7 +339,7 @@ export async function createRecipe(req, res, next) {
     });
 
     await newRecipe.populate([
-      { path: "author", select: "name role" },
+      { path: "author", select: "name role avatarUrl" },
       { path: "category", select: "name slug" },
     ]);
 
@@ -437,18 +437,18 @@ export async function updateRecipe(req, res, next) {
     await recipe.save();
 
     if (newUploadedPublicId && oldImageUrl) {
-      deleteCloudinaryImage(oldImageUrl);
+      await deleteCloudinaryImage(oldImageUrl);
     }
 
     await recipe.populate([
-      { path: "author", select: "name role" },
+      { path: "author", select: "name role avatarUrl" },
       { path: "category", select: "name slug" },
     ]);
 
     return res.status(200).json(successJson(recipe));
   } catch (error) {
     if (newUploadedPublicId) {
-      deleteCloudinaryImage(newUploadedPublicId);
+      await deleteCloudinaryImage(newUploadedPublicId);
     }
 
     if (error.name === "ValidationError") {
@@ -489,7 +489,7 @@ export async function deleteRecipe(req, res, next) {
     ]);
 
     if (recipe.imageUrl) {
-      deleteCloudinaryImage(recipe.imageUrl);
+      await deleteCloudinaryImage(recipe.imageUrl);
     }
 
     return res.status(200).json(successJson("Đã xoá thành công."));
@@ -521,7 +521,7 @@ export async function updateRecipeStatus(req, res, next) {
       { $set: { status } },
       { returnDocument: "after", runValidators: true },
     )
-      .populate("author", "name role")
+      .populate("author", "name role avatarUrl")
       .populate("category", "name slug")
       .lean();
 
