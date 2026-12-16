@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Button } from "@/components/ui/button";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Label } from "@/components/ui/label";
 import {
   Dialog,
   DialogContent,
@@ -56,7 +58,7 @@ function AddToMealPlanButton({ recipe }: AddToMealPlanButtonProps) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <Button variant="outline" onClick={() => setOpen(true)}>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
         Thêm vào thực đơn
       </Button>
       <DialogContent>
@@ -65,34 +67,36 @@ function AddToMealPlanButton({ recipe }: AddToMealPlanButtonProps) {
           <DialogDescription>{recipe.title}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <label className="block space-y-1.5 text-sm">
-            <span>Ngày</span>
-            <select
-              className="h-9 w-full rounded-md border border-input bg-background px-3"
+          <div className="space-y-1.5 text-sm">
+            <Label htmlFor="add-to-meal-plan-day">Ngày</Label>
+            <NativeSelect
+              id="add-to-meal-plan-day"
+              className="w-full"
               value={day}
               onChange={(e) => setDay(e.target.value as DayKey)}
             >
               {DAY_KEYS.map((key) => (
-                <option key={key} value={key}>
+                <NativeSelectOption key={key} value={key}>
                   {DAY_LABELS[key]}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
-          </label>
-          <label className="block space-y-1.5 text-sm">
-            <span>Bữa ăn</span>
-            <select
-              className="h-9 w-full rounded-md border border-input bg-background px-3"
+            </NativeSelect>
+          </div>
+          <div className="space-y-1.5 text-sm">
+            <Label htmlFor="add-to-meal-plan-meal">Bữa ăn</Label>
+            <NativeSelect
+              id="add-to-meal-plan-meal"
+              className="w-full"
               value={meal}
               onChange={(e) => setMeal(e.target.value as MealKey)}
             >
               {MEAL_KEYS.map((key) => (
-                <option key={key} value={key}>
+                <NativeSelectOption key={key} value={key}>
                   {MEAL_LABELS[key]}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
-          </label>
+            </NativeSelect>
+          </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="submit" disabled={!plan || loading}>

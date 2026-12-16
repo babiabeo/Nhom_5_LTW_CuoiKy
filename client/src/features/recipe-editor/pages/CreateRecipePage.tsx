@@ -45,7 +45,7 @@ export function CreateRecipePage() {
 
   return (
     <section className="space-y-6">
-      <div>
+      <div className="border-b border-border pb-5">
         <h1 className="font-heading text-2xl font-semibold">
           Tạo công thức mới
         </h1>

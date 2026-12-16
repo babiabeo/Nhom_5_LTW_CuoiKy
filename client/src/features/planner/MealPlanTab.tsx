@@ -34,7 +34,7 @@ import {
 import { MealSlot } from "./components/MealSlot";
 import { RecipePickerDialog } from "./components/RecipePickerDialog";
 import { SHOPPING_CHECKED_STORAGE_KEY } from "./utils/shoppingList";
-import { Broom } from "lucide-react";
+import { RiBrush3Line } from "@remixicon/react";
 
 function MealPlanTab() {
   const dispatch = useDispatch<AppDispatch>();
@@ -81,28 +81,37 @@ function MealPlanTab() {
   return (
     <section className="space-y-3">
       <div
-        data-print-meal-plan
-        className={`overflow-hidden border ${clearing ? "pointer-events-none opacity-60" : ""}`}
+        className={`overflow-hidden bg-card rounded-xl p-6 border border-border print:border-0 print:p-0 print:rounded-none ${clearing ? "pointer-events-none opacity-60" : ""}`}
         aria-busy={clearing}
         inert={clearing}
       >
-        <Table>
-          <TableHeader className="bg-muted">
+        <Table className="print:w-full print:table-fixed print:border-separate print:border-spacing-0 print:border-t print:border-l print:border-black print:text-black">
+          <TableHeader>
             <TableRow>
-              <TableHead>Ngày</TableHead>
+              <TableHead className="print:border-r print:border-b print:border-black print:p-2 print:text-black">
+                Ngày
+              </TableHead>
               {MEAL_KEYS.map((meal) => (
-                <TableHead key={meal}>{MEAL_LABELS[meal]}</TableHead>
+                <TableHead
+                  key={meal}
+                  className="print:border-r print:border-b print:border-black print:p-2 print:text-black"
+                >
+                  {MEAL_LABELS[meal]}
+                </TableHead>
               ))}
             </TableRow>
           </TableHeader>
           <TableBody>
             {DAY_KEYS.map((day) => (
-              <TableRow key={day}>
-                <TableCell className=" font-medium">
+              <TableRow key={day} className="print:border-0">
+                <TableCell className="font-medium print:border-r print:border-b print:border-black print:p-2">
                   {DAY_LABELS[day]}
                 </TableCell>
                 {MEAL_KEYS.map((meal) => (
-                  <TableCell key={meal}>
+                  <TableCell
+                    key={meal}
+                    className="print:border-r print:border-b print:border-black print:p-2"
+                  >
                     <MealSlot
                       recipe={plan.days[day][meal]}
                       onChoose={() => setTarget({ day, meal })}
@@ -116,6 +125,17 @@ function MealPlanTab() {
         </Table>
       </div>
       <div className="flex justify-between items-center">
+        <p className="italic print:hidden">
+          Cập nhật lúc{" "}
+          {new Date(plan.updatedAt).toLocaleString("vi-VN", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          })}
+        </p>
         <AlertDialog
           open={clearDialogOpen}
           onOpenChange={(open) => {
@@ -128,7 +148,7 @@ function MealPlanTab() {
             render={<Button variant="destructive" disabled={clearing} />}
             className="print:hidden"
           >
-            <Broom /> Xóa toàn bộ
+            <RiBrush3Line /> Xóa toàn bộ
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
@@ -158,17 +178,6 @@ function MealPlanTab() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-        <p className="italic print:hidden">
-          Cập nhật lúc{" "}
-          {new Date(plan.updatedAt).toLocaleString("vi-VN", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
-          })}
-        </p>
       </div>
       {target && (
         <RecipePickerDialog

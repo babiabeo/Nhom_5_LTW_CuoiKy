@@ -12,7 +12,7 @@ import { useStepTimers } from "./hooks/useStepTimers";
 import { prepareAlarm } from "./utils/alarmSound";
 import { parseStepMinutes } from "./utils/parseStepMinutes";
 import { Button } from "@/components/ui/button";
-import { ArrowLeftIcon } from "lucide-react";
+import { RiArrowLeftLine } from "@remixicon/react";
 
 function CookingPage() {
   const { recipeId } = useParams();
@@ -93,7 +93,7 @@ function CookingPage() {
         nativeButton={false}
         render={<Link to={`/recipes/${recipeId}`} />}
       >
-        <ArrowLeftIcon data-icon="inline-start" />
+        <RiArrowLeftLine data-icon="inline-start" />
         Quay lại món
       </Button>
       {/* <Link to="/meal-plan" className="text-sm text-primary hover:underline">
@@ -126,6 +126,7 @@ function CookingPage() {
           className="flex flex-col lg:flex-row-reverse gap-6"
         >
           <TimerControls
+            id="total-cooking-time"
             title="Hẹn giờ nấu cả món"
             inputLabel="tổng thời gian nấu cả món"
             suggestedMinutes={recipe.cookingTime}
@@ -156,6 +157,7 @@ function CookingPage() {
         >
           {recipe.steps.map((step, index) => (
             <TimerControls
+              id={`step-${step.stepNumber}-${index}`}
               key={`${step.stepNumber}-${index}`}
               hidden={activeStepIndex !== index}
               title={`Hẹn giờ nấu bước ${step.stepNumber}`}

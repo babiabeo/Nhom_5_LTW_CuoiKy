@@ -1,5 +1,9 @@
 import { useMemo, useState } from "react";
-import { MinusIcon, PlusIcon, RotateCcwIcon } from "lucide-react";
+import {
+  RiSubtractLine,
+  RiAddLine,
+  RiRefreshLine,
+} from "@remixicon/react";
 import type { Ingredient } from "@/api/recipe.api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,11 +34,11 @@ export function ServingsScaler({
 
   return (
     <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 ">
         <CardTitle className="text-base">Nguyên liệu</CardTitle>
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground">Khẩu phần:</span>
-          <div className="inline-flex items-center gap-1 rounded-md border p-0.5">
+          <div className="inline-flex items-center gap-1 rounded-md  p-0.5">
             <Button
               type="button"
               variant="ghost"
@@ -43,7 +47,7 @@ export function ServingsScaler({
               disabled={servings <= 1}
               onClick={() => setServings((prev) => Math.max(1, prev - 1))}
             >
-              <MinusIcon />
+              <RiSubtractLine />
             </Button>
             <span className="min-w-8 text-center text-xs font-semibold tabular-nums">
               {servings}
@@ -56,7 +60,7 @@ export function ServingsScaler({
               disabled={servings >= 20}
               onClick={() => setServings((prev) => Math.min(20, prev + 1))}
             >
-              <PlusIcon />
+              <RiAddLine />
             </Button>
           </div>
           {servings !== baseServings && (
@@ -67,7 +71,7 @@ export function ServingsScaler({
               aria-label="Đặt lại khẩu phần mặc định"
               onClick={() => setServings(baseServings)}
             >
-              <RotateCcwIcon />
+              <RiRefreshLine />
             </Button>
           )}
         </div>

@@ -1,12 +1,17 @@
 import { useState } from "react";
 import type { RecipeSummary } from "@/api/recipe.api";
 import {
-  ChevronLeft,
-  ChevronRight,
-  UtensilsIcon,
-} from "lucide-react";
+  RiRestaurantLine,
+} from "@remixicon/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 
 interface RecipeSearchListProps {
   recipes: RecipeSummary[];
@@ -50,7 +55,7 @@ function RecipeSearchList({
       {hasData && recipes.length === 0 && (
         <p className="text-sm">Không tìm thấy công thức</p>
       )}
-      <ul className="max-h-[min(50dvh,24rem)] overflow-y-auto divide-y rounded-md border">
+      <ul className="max-h-[min(50dvh,24rem)] overflow-y-auto divide-y rounded-md ">
         {recipes.map((recipe) => {
           const isSelected = recipe._id === selectedRecipeId;
 
@@ -59,7 +64,7 @@ function RecipeSearchList({
               key={recipe._id}
               className="flex items-center justify-between gap-3 p-3"
             >
-              <span className="flex min-w-0 items-center gap-3">
+              <span className="flex  min-w-0 items-center gap-3">
                 {recipe.imageUrl && !failedImages[recipe._id] ? (
                   <img
                     src={recipe.imageUrl}
@@ -78,11 +83,11 @@ function RecipeSearchList({
                     className="flex size-14 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                     aria-hidden="true"
                   >
-                    <UtensilsIcon className="size-6" />
+                    <RiRestaurantLine className="size-6" />
                   </span>
                 )}
                 <span className="min-w-0">
-                  <span className="block truncate font-medium">
+                  <span className="block font-medium">
                     {recipe.title}
                   </span>
                   <span className="text-sm text-muted-foreground">
@@ -103,31 +108,43 @@ function RecipeSearchList({
           );
         })}
       </ul>
-      <div className="flex items-center justify-center gap-3">
-        <Button
-          size="icon"
-          variant="outline"
-          disabled={page <= 1}
-          aria-label="Trang trước"
-          title="Trang trước"
-          onClick={() => onPageChange(page - 1)}
-        >
-          <ChevronLeft aria-hidden="true" />
-        </Button>
-        <span className="text-sm">
-          Trang {page} / {totalPages}
-        </span>
-        <Button
-          size="icon"
-          variant="outline"
-          disabled={page >= totalPages}
-          aria-label="Trang tiếp theo"
-          title="Trang tiếp theo"
-          onClick={() => onPageChange(page + 1)}
-        >
-          <ChevronRight aria-hidden="true" />
-        </Button>
-      </div>
+      <Pagination className="pt-2">
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious
+              text="Trước"
+              aria-label="Trang trước"
+              aria-disabled={page <= 1}
+              className={
+                page <= 1 ? "pointer-events-none opacity-50" : undefined
+              }
+              onClick={() => {
+                if (page > 1) onPageChange(page - 1);
+              }}
+            />
+          </PaginationItem>
+          <PaginationItem>
+            <span className="text-sm" aria-live="polite">
+              Trang {page} / {totalPages}
+            </span>
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationNext
+              text="Sau"
+              aria-label="Trang tiếp theo"
+              aria-disabled={page >= totalPages}
+              className={
+                page >= totalPages
+                  ? "pointer-events-none opacity-50"
+                  : undefined
+              }
+              onClick={() => {
+                if (page < totalPages) onPageChange(page + 1);
+              }}
+            />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
     </div>
   );
 }

@@ -45,8 +45,8 @@ function ShoppingListTab() {
 
   return (
     <section className="space-y-6">
-      <fieldset className="space-y-2 print:hidden">
-        <legend className="text-lg font-medium">Chọn ngày cần mua</legend>
+      <div className="space-y-2 print:hidden bg-card rounded-xl p-6 border border-border">
+        <p className="text-lg font-medium">Chọn ngày cần mua</p>
         <div className="flex flex-wrap gap-x-4 gap-y-2">
           {DAY_KEYS.map((day) => (
             <Label key={day} className="cursor-pointer font-normal text-sm">
@@ -69,14 +69,14 @@ function ShoppingListTab() {
             </Label>
           ))}
         </div>
-      </fieldset>
+      </div>
       <Separator />
       {selectedDays.length === 0 ? (
         <p className="text-sm text-muted-foreground" role="status">
           Hãy chọn ít nhất một ngày để xem nguyên liệu cần mua.
         </p>
       ) : (
-        <div>
+        <div className="bg-card rounded-xl p-6 border border-border print:border-0 print:p-0 print:rounded-none">
           <h1 className="text-lg font-medium mb-3">
             Danh sách nguyên liệu cần mua
           </h1>

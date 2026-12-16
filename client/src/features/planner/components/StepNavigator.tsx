@@ -28,7 +28,7 @@ function StepNavigator({
         <p className="min-h-24 text-lg">{currentStep.instruction}</p>
         <div className="flex gap-2">
           <Button
-            variant="outline"
+            variant="secondary"
             disabled={stepIndex === 0}
             onClick={() => onStepChange(stepIndex - 1)}
           >

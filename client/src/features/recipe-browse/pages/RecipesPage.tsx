@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { FilterXIcon, SearchIcon } from "lucide-react";
+import { RiFilterOffLine, RiSearchLine } from "@remixicon/react";
 import { CATEGORIES_API } from "@/api/category.api";
 import { RECIPES_API, type RecipeSummary } from "@/api/recipe.api";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -9,8 +9,16 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import {
   Pagination,
   PaginationContent,
@@ -24,6 +32,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFetch } from "@/hooks/useFetch";
 import { useDebounce } from "@/hooks/useDebounce";
+import { FavoriteButton } from "@/components/slots/FavoriteButton";
 
 type Difficulty = RecipeSummary["difficulty"];
 type SortOption = "newest" | "oldest" | "rating" | "quickest";
@@ -212,7 +221,7 @@ export function RecipesPage() {
 
   return (
     <section className="space-y-6">
-      <div className="space-y-1">
+      <div className="space-y-1 border-b border-border pb-5">
         <h1 className="font-heading text-2xl font-bold sm:text-3xl">
           Danh sách công thức
         </h1>
@@ -223,10 +232,10 @@ export function RecipesPage() {
         </p>
       </div>
 
-      <div className="flex flex-col gap-6 lg:flex-row-reverse">
-        <aside className="rounded-lg border bg-card lg:w-65 lg:shrink-0 lg:self-start lg:sticky lg:top-16 lg:overflow-y-auto">
+      <div className="flex flex-col gap-6 lg:flex-row">
+        <aside className="lg:w-65 lg:shrink-0 lg:self-start lg:sticky lg:top-16 lg:overflow-y-auto">
           <Card className="sticky top-6">
-            <CardHeader className="flex flex-row items-center justify-between border-b">
+            <CardHeader className="flex flex-row items-center justify-between ">
               <CardTitle>Bộ lọc</CardTitle>
               {hasActiveFilters && (
                 <Button
@@ -235,31 +244,13 @@ export function RecipesPage() {
                   size="xs"
                   onClick={handleResetFilters}
                 >
-                  <FilterXIcon data-icon="inline-start" />
+                  <RiFilterOffLine data-icon="inline-start" />
                   Xóa lọc
                 </Button>
               )}
             </CardHeader>
             <CardContent className="space-y-5">
-              <div className="space-y-2">
-                <Label htmlFor="recipe-search">Tìm theo tên món</Label>
-                <div className="relative">
-                  <SearchIcon
-                    className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <Input
-                    id="recipe-search"
-                    placeholder="Nhập tên món ăn..."
-                    className="pl-8"
-                    value={searchInput}
-                    onChange={(event) => setSearchInput(event.target.value)}
-                  />
-                </div>
-              </div>
-
               <Separator />
-
               <div>
                 <span className="text-xs font-medium">Danh mục</span>
                 {categoriesQuery.loading ? (
@@ -317,67 +308,104 @@ export function RecipesPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="filter-max-time">Thời gian tối đa</Label>
-                <select
+                <NativeSelect
                   id="filter-max-time"
-                  className="h-8 w-full rounded-md border border-input bg-background px-2 text-xs"
+                  className="w-full"
+                  size="sm"
                   value={maxTimeParam}
                   onChange={(event) =>
                     updateParams({ maxTime: event.target.value || null })
                   }
                 >
-                  <option value="">Tất cả thời gian</option>
-                  <option value="15">Tối đa 15 phút</option>
-                  <option value="30">Tối đa 30 phút</option>
-                  <option value="45">Tối đa 45 phút</option>
-                  <option value="60">Tối đa 60 phút</option>
-                  <option value="120">Tối đa 120 phút</option>
-                </select>
+                  <NativeSelectOption value="">
+                    Tất cả thời gian
+                  </NativeSelectOption>
+                  <NativeSelectOption value="15">
+                    Tối đa 15 phút
+                  </NativeSelectOption>
+                  <NativeSelectOption value="30">
+                    Tối đa 30 phút
+                  </NativeSelectOption>
+                  <NativeSelectOption value="45">
+                    Tối đa 45 phút
+                  </NativeSelectOption>
+                  <NativeSelectOption value="60">
+                    Tối đa 60 phút
+                  </NativeSelectOption>
+                  <NativeSelectOption value="120">
+                    Tối đa 120 phút
+                  </NativeSelectOption>
+                </NativeSelect>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="filter-min-rating">Đánh giá tối thiểu</Label>
-                <select
+                <NativeSelect
                   id="filter-min-rating"
-                  className="h-8 w-full rounded-md border border-input bg-background px-2 text-xs"
+                  className="w-full"
+                  size="sm"
                   value={minRatingParam}
                   onChange={(event) =>
                     updateParams({ minRating: event.target.value || null })
                   }
                 >
-                  <option value="">Tất cả đánh giá</option>
-                  <option value="4.5">Từ 4.5 sao trở lên</option>
-                  <option value="4">Từ 4 sao trở lên</option>
-                  <option value="3">Từ 3 sao trở lên</option>
-                  <option value="2">Từ 2 sao trở lên</option>
-                </select>
+                  <NativeSelectOption value="">
+                    Tất cả đánh giá
+                  </NativeSelectOption>
+                  <NativeSelectOption value="4.5">
+                    Từ 4.5 sao trở lên
+                  </NativeSelectOption>
+                  <NativeSelectOption value="4">
+                    Từ 4 sao trở lên
+                  </NativeSelectOption>
+                  <NativeSelectOption value="3">
+                    Từ 3 sao trở lên
+                  </NativeSelectOption>
+                  <NativeSelectOption value="2">
+                    Từ 2 sao trở lên
+                  </NativeSelectOption>
+                </NativeSelect>
               </div>
             </CardContent>
           </Card>
         </aside>
 
         <section className="flex-1 min-w-0 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3">
-            <div className="flex items-center gap-2">
-              <Label
-                htmlFor="sort-recipes"
-                className="text-xs text-muted-foreground"
-              >
-                Sắp xếp:
-              </Label>
-              <select
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-6">
+            <div className="flex gap-3 flex-row items-center">
+              <InputGroup className="flex-1">
+                <InputGroupAddon>
+                  <RiSearchLine
+                    className="text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                </InputGroupAddon>
+                <InputGroupInput
+                  aria-label="Tìm theo tên món"
+                  placeholder="Nhập tên món ăn..."
+                  value={searchInput}
+                  onChange={(event) => setSearchInput(event.target.value)}
+                />
+              </InputGroup>
+              <NativeSelect
                 id="sort-recipes"
-                className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                size="sm"
+                className="w-fit h-full"
                 value={sort}
                 onChange={(event) => updateParams({ sort: event.target.value })}
               >
-                <option value="newest">Mới nhất</option>
-                <option value="rating">Đánh giá cao nhất</option>
-                <option value="quickest">Nấu nhanh nhất</option>
-                <option value="oldest">Cũ nhất</option>
-              </select>
+                <NativeSelectOption value="newest">Mới nhất</NativeSelectOption>
+                <NativeSelectOption value="rating">
+                  Đánh giá cao nhất
+                </NativeSelectOption>
+                <NativeSelectOption value="quickest">
+                  Nấu nhanh nhất
+                </NativeSelectOption>
+                <NativeSelectOption value="oldest">Cũ nhất</NativeSelectOption>
+              </NativeSelect>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5 empty:hidden">
               {selectedCategories.length > 0 && (
                 <Badge variant="secondary">
                   {selectedCategories.length} danh mục
@@ -396,9 +424,9 @@ export function RecipesPage() {
           </div>
 
           {recipesQuery.loading ? (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {Array.from({ length: 6 }, (_, index) => (
-                <div key={index} className="space-y-3 rounded-lg border p-3">
+                <div key={index} className="space-y-3 rounded-lg  p-3">
                   <Skeleton className="aspect-4/3 w-full rounded-md" />
                   <Skeleton className="h-4 w-1/3" />
                   <Skeleton className="h-5 w-4/5" />
@@ -424,15 +452,20 @@ export function RecipesPage() {
             />
           ) : (
             <>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                 {recipes.map((recipe) => (
-                  <Link
-                    key={recipe._id}
-                    to={`/recipes/${recipe._id}`}
-                    className="block h-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <RecipeCard recipe={recipe} />
-                  </Link>
+                  <div key={recipe._id} className="relative">
+                    <Link
+                      to={`/recipes/${recipe._id}`}
+                      className="block h-full"
+                    >
+                      <RecipeCard recipe={recipe} />
+                    </Link>
+                    <FavoriteButton
+                      recipeId={recipe._id}
+                      className="absolute top-3 right-3 z-10"
+                    />
+                  </div>
                 ))}
               </div>
 

@@ -1,5 +1,9 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { ImagePlusIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import {
+  RiImageLine,
+  RiAddLine,
+  RiDeleteBinLine,
+} from "@remixicon/react";
 import { CATEGORIES_API, type Category } from "@/api/category.api";
 import type {
   Ingredient,
@@ -11,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 
 export interface RecipeFormValues {
@@ -266,29 +271,33 @@ export function RecipeForm({
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-2">
               <Label htmlFor="recipe-category">Danh mục *</Label>
-              <select
+              <NativeSelect
                 id="recipe-category"
-                className="h-8 w-full rounded-md border border-input bg-background px-2 text-xs"
+                className="w-full"
+                size="sm"
                 disabled={loadingCategories}
                 value={category}
                 onChange={(event) => setCategory(event.target.value)}
               >
                 {categories.length === 0 && (
-                  <option value="">Đang tải danh mục...</option>
+                  <NativeSelectOption value="">
+                    Đang tải danh mục...
+                  </NativeSelectOption>
                 )}
                 {categories.map((cat) => (
-                  <option key={cat._id} value={cat._id}>
+                  <NativeSelectOption key={cat._id} value={cat._id}>
                     {cat.name}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="recipe-difficulty">Độ khó *</Label>
-              <select
+              <NativeSelect
                 id="recipe-difficulty"
-                className="h-8 w-full rounded-md border border-input bg-background px-2 text-xs"
+                className="w-full"
+                size="sm"
                 value={difficulty}
                 onChange={(event) =>
                   setDifficulty(
@@ -297,11 +306,11 @@ export function RecipeForm({
                 }
               >
                 {DIFFICULTIES.map((level) => (
-                  <option key={level} value={level}>
+                  <NativeSelectOption key={level} value={level}>
                     {level}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
 
             <div className="space-y-2">
@@ -322,11 +331,11 @@ export function RecipeForm({
               Ảnh minh họa {initialData ? "(chọn nếu muốn thay ảnh mới)" : "*"}
             </Label>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-              <label
+              <Label
                 htmlFor="recipe-image"
-                className="flex h-36 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-input bg-muted/30 px-4 text-center text-xs text-muted-foreground transition-colors hover:bg-muted/50 sm:w-56"
+                className="flex h-36 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg    bg-muted/30 px-4 text-center text-xs text-muted-foreground transition-colors hover:bg-muted/50 sm:w-56"
               >
-                <ImagePlusIcon className="size-6" />
+                <RiImageLine className="size-6" />
                 <span>Chọn ảnh từ máy</span>
                 <input
                   id="recipe-image"
@@ -335,13 +344,13 @@ export function RecipeForm({
                   className="hidden"
                   onChange={handleImageChange}
                 />
-              </label>
+              </Label>
 
               {previewUrl && (
                 <img
                   src={previewUrl}
                   alt="Xem trước món ăn"
-                  className="h-36 w-full rounded-lg border object-cover sm:w-56"
+                  className="h-36 w-full rounded-lg  object-cover sm:w-56"
                 />
               )}
             </div>
@@ -354,11 +363,11 @@ export function RecipeForm({
           <CardTitle>Nguyên liệu *</CardTitle>
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={addIngredient}
           >
-            <PlusIcon />
+            <RiAddLine />
             Thêm nguyên liệu
           </Button>
         </CardHeader>
@@ -399,7 +408,7 @@ export function RecipeForm({
                 disabled={ingredients.length <= 1}
                 onClick={() => removeIngredient(index)}
               >
-                <Trash2Icon className="text-destructive" />
+                <RiDeleteBinLine className="text-destructive" />
               </Button>
             </div>
           ))}
@@ -409,8 +418,8 @@ export function RecipeForm({
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Các bước thực hiện *</CardTitle>
-          <Button type="button" variant="outline" size="sm" onClick={addStep}>
-            <PlusIcon />
+          <Button type="button" variant="secondary" size="sm" onClick={addStep}>
+            <RiAddLine />
             Thêm bước
           </Button>
         </CardHeader>
@@ -433,7 +442,7 @@ export function RecipeForm({
                 disabled={steps.length <= 1}
                 onClick={() => removeStep(index)}
               >
-                <Trash2Icon className="text-destructive" />
+                <RiDeleteBinLine className="text-destructive" />
               </Button>
             </div>
           ))}
@@ -449,7 +458,7 @@ export function RecipeForm({
       <div className="flex items-center justify-end gap-3">
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           disabled={submitting}
           onClick={onCancel}
         >

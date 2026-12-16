@@ -6,7 +6,7 @@ type Difficulty = "Dễ" | "Trung bình" | "Khó";
 export interface RecipeSummary {
   _id: string;
   title: string;
-  description: string;
+  description?: string;
   imageUrl: string;
   cookingTime: number; // in minute
   difficulty: Difficulty;
@@ -54,6 +54,7 @@ export interface Review {
   user: {
     _id: string;
     name: string;
+    avatarUrl?: string;
     role: "admin" | "user";
   };
   rating: number;

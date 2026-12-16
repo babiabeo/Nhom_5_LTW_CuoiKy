@@ -13,8 +13,10 @@ export default function App() {
       <AuthProvider>
         <ThemeProvider>
           <FavoritesProvider>
-            <RouterProvider router={router} />
-            <Toaster />
+            <div className="motion-reduce:[&_*]:animate-none motion-reduce:[&_*]:transition-none motion-reduce:[&_*]:scroll-auto">
+              <RouterProvider router={router} />
+              <Toaster />
+            </div>
           </FavoritesProvider>
         </ThemeProvider>
       </AuthProvider>

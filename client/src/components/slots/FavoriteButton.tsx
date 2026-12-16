@@ -1,6 +1,6 @@
 import { useState, type MouseEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { HeartIcon } from "lucide-react";
+import { RiHeartFill, RiHeartLine } from "@remixicon/react";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -43,24 +43,17 @@ function FavoriteButton({ recipeId, className }: FavoriteButtonProps) {
 
   return (
     <Button
-      type="button"
-      variant="outline"
+      variant="secondary"
       size="icon"
       disabled={pending}
       onClick={handleClick}
-      aria-label={liked ? "Bỏ yêu thích" : "Thêm vào yêu thích"}
-      aria-pressed={liked}
-      className={cn(
-        "rounded-full bg-background/90 backdrop-blur-xs",
-        className,
-      )}
+      className={cn("bg-secondary", className)}
     >
-      <HeartIcon
-        className={cn(
-          "size-4 transition-colors",
-          liked ? "fill-red-500 text-red-500" : "text-muted-foreground",
-        )}
-      />
+      {liked ? (
+        <RiHeartFill className="size-5" color="red" />
+      ) : (
+        <RiHeartLine className="size-5 text-muted-foreground" />
+      )}
     </Button>
   );
 }

@@ -1,9 +1,27 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "@/api/user.api";
 import { USERS_API } from "@/api/user.api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import { toast } from "@/components/ui/toast";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import {
   Table,
   TableBody,
@@ -14,7 +32,7 @@ import {
 } from "@/components/ui/table";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFetch } from "@/hooks/useFetch";
-import { Trash2Icon } from "lucide-react";
+import { RiDeleteBinLine } from "@remixicon/react";
 
 function AdminUsersPage() {
   const { user: currentUser } = useAuth();
@@ -22,6 +40,9 @@ function AdminUsersPage() {
   const [role, setRole] = useState<"all" | "user" | "admin">("all");
   const [page, setPage] = useState(1);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteError, setDeleteError] = useState("");
 
   const { data, loading, error, refetch } = useFetch(
     (signal) =>
@@ -60,44 +81,56 @@ function AdminUsersPage() {
     }
   };
 
-  const handleDelete = async (target: User) => {
-    if (!window.confirm(`Xóa tài khoản ${target.email}?`)) {
+  const handleDelete = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!deleteTarget) {
+      return;
+    }
+    if (!deletePassword) {
+      setDeleteError("Nhập mật khẩu admin để xác nhận.");
       return;
     }
 
-    setDeletingId(target._id);
+    setDeletingId(deleteTarget._id);
+    setDeleteError("");
     try {
-      await USERS_API.deleteUser(target._id);
+      await USERS_API.deleteUser(deleteTarget._id, deletePassword);
       if (users.length === 1 && page > 1) {
         setPage((current) => current - 1);
       }
       refetch();
+      setDeleteTarget(null);
+      setDeletePassword("");
       toast.add({
         type: "success",
         description: "Đã xóa tài khoản.",
       });
     } catch (requestError) {
-      toast.add({
-        type: "error",
-        description:
-          (requestError as { message?: string })?.message ||
+      setDeleteError(
+        (requestError as { message?: string })?.message ||
           "Không thể xóa tài khoản.",
-        priority: "high",
-      });
+      );
     } finally {
       setDeletingId(null);
     }
   };
 
+  const closeDeleteDialog = () => {
+    if (deletingId) return;
+    setDeleteTarget(null);
+    setDeletePassword("");
+    setDeleteError("");
+  };
+
   return (
     <section className="space-y-6">
-      <div>
+      <div className="border-b border-border pb-5">
         <h1 className="font-heading text-2xl font-bold sm:text-3xl">
           Quản lý người dùng
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">{total} tài khoản</p>
       </div>
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex gap-3 items-center bg-card rounded-xl p-6 border border-border">
         <Input
           aria-label="Tìm người dùng"
           className="h-auto"
@@ -108,23 +141,24 @@ function AdminUsersPage() {
             setPage(1);
           }}
         />
-        <select
+        <NativeSelect
           aria-label="Lọc theo vai trò"
-          className="h-8 rounded-md border border-input bg-background px-2 text-sm"
+          className="w-fit min-w-[130px]"
+          size="sm"
           value={role}
           onChange={(event) => {
             setRole(event.target.value as "all" | "user" | "admin");
             setPage(1);
           }}
         >
-          <option value="all">Tất cả vai trò</option>
-          <option value="user">Người dùng</option>
-          <option value="admin">Quản trị viên</option>
-        </select>
+          <NativeSelectOption value="all">Tất cả vai trò</NativeSelectOption>
+          <NativeSelectOption value="user">Người dùng</NativeSelectOption>
+          <NativeSelectOption value="admin">Quản trị viên</NativeSelectOption>
+        </NativeSelect>
       </div>
-      <div className="overflow-hidden rounded-lg border">
+      <div className="overflow-hidden rounded-xl bg-card border border-border p-6">
         <Table>
-          <TableHeader className="bg-muted">
+          <TableHeader>
             <TableRow>
               <TableHead>Tên</TableHead>
               <TableHead>Email</TableHead>
@@ -147,9 +181,10 @@ function AdminUsersPage() {
                   <TableCell>{item.name}</TableCell>
                   <TableCell>{item.email}</TableCell>
                   <TableCell>
-                    <select
+                    <NativeSelect
                       aria-label={`Vai trò của ${item.email}`}
-                      className={`h-7 rounded-md border border-input ${item._id === currentUser?._id ? "text-muted-foreground" : ""} bg-background px-2`}
+                      className={`w-full min-w-[140px] ${item._id === currentUser?._id ? "text-muted-foreground" : ""}`}
+                      size="sm"
                       value={item.role}
                       disabled={item._id === currentUser?._id}
                       onChange={(event) => {
@@ -159,9 +194,13 @@ function AdminUsersPage() {
                         );
                       }}
                     >
-                      <option value="user">Người dùng</option>
-                      <option value="admin">Quản trị viên</option>
-                    </select>
+                      <NativeSelectOption value="user">
+                        Người dùng
+                      </NativeSelectOption>
+                      <NativeSelectOption value="admin">
+                        Quản trị viên
+                      </NativeSelectOption>
+                    </NativeSelect>
                   </TableCell>
                   <TableCell className="text-right">
                     <Button
@@ -169,9 +208,14 @@ function AdminUsersPage() {
                       disabled={
                         deletingId === item._id || item._id === currentUser?._id
                       }
-                      onClick={() => void handleDelete(item)}
+                      aria-label={`Xóa tài khoản ${item.email}`}
+                      onClick={() => {
+                        setDeleteTarget(item);
+                        setDeletePassword("");
+                        setDeleteError("");
+                      }}
                     >
-                      <Trash2Icon />
+                      <RiDeleteBinLine size={24} />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -180,27 +224,104 @@ function AdminUsersPage() {
           </TableBody>
         </Table>
       </div>
-      <div className="flex items-center justify-between text-sm">
-        <span>
-          Trang {page} / {totalPages}
-        </span>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            disabled={page <= 1 || loading}
-            onClick={() => setPage((current) => current - 1)}
-          >
-            Trước
-          </Button>
-          <Button
-            variant="outline"
-            disabled={page >= totalPages || loading}
-            onClick={() => setPage((current) => current + 1)}
-          >
-            Sau
-          </Button>
-        </div>
-      </div>
+      <Pagination className="pt-2">
+        <PaginationContent className="w-full justify-between">
+          <PaginationItem>
+            <PaginationPrevious
+              text="Trước"
+              aria-label="Trang trước"
+              aria-disabled={page <= 1 || loading}
+              className={
+                page <= 1 || loading
+                  ? "pointer-events-none opacity-50"
+                  : undefined
+              }
+              onClick={() => {
+                if (page > 1 && !loading) setPage((current) => current - 1);
+              }}
+            />
+          </PaginationItem>
+          <PaginationItem>
+            <span className="text-sm" aria-live="polite">
+              Trang {page} / {totalPages}
+            </span>
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationNext
+              text="Sau"
+              aria-label="Trang tiếp theo"
+              aria-disabled={page >= totalPages || loading}
+              className={
+                page >= totalPages || loading
+                  ? "pointer-events-none opacity-50"
+                  : undefined
+              }
+              onClick={() => {
+                if (page < totalPages && !loading)
+                  setPage((current) => current + 1);
+              }}
+            />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
+      <Dialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) closeDeleteDialog();
+        }}
+      >
+        <DialogContent showCloseButton={!deletingId}>
+          <form className="space-y-6" onSubmit={handleDelete}>
+            <DialogHeader>
+              <DialogTitle>Xác nhận xóa tài khoản</DialogTitle>
+              <DialogDescription>
+                Tài khoản {deleteTarget?.email} và dữ liệu liên quan sẽ bị xóa
+                vĩnh viễn. Nhập mật khẩu admin của bạn để tiếp tục.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-2">
+              <Label htmlFor="delete-user-password">Mật khẩu của bạn</Label>
+              <Input
+                id="delete-user-password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={deletePassword}
+                disabled={Boolean(deletingId)}
+                onChange={(event) => {
+                  setDeletePassword(event.target.value);
+                  setDeleteError("");
+                }}
+              />
+            </div>
+            {deleteError && (
+              <p role="alert" className="text-sm text-destructive">
+                {deleteError}
+              </p>
+            )}
+            <DialogFooter>
+              <DialogClose
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={Boolean(deletingId)}
+                  />
+                }
+              >
+                Hủy
+              </DialogClose>
+              <Button
+                type="submit"
+                variant="destructive"
+                disabled={Boolean(deletingId)}
+              >
+                {deletingId ? "Đang xóa..." : "Xóa tài khoản"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

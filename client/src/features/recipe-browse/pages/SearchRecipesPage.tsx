@@ -1,13 +1,22 @@
 import { useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link } from "react-router";
-import { PlusIcon, SearchIcon, SparklesIcon, XIcon } from "lucide-react";
+import {
+  RiAddLine,
+  RiSearchLine,
+  RiSparkling2Line,
+  RiCloseLine,
+} from "@remixicon/react";
 import { RECIPES_API } from "@/api/recipe.api";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { RecipeCard } from "@/components/shared/RecipeCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFetch } from "@/hooks/useFetch";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -95,7 +104,7 @@ export function SearchRecipesPage() {
 
   return (
     <section className="space-y-6">
-      <div className="space-y-1">
+      <div className="space-y-1 border-b border-border pb-5">
         <h1 className="font-heading text-2xl font-bold sm:text-3xl">
           Tìm công thức theo nguyên liệu
         </h1>
@@ -111,22 +120,23 @@ export function SearchRecipesPage() {
             onSubmit={handleSubmit}
             className="flex flex-col gap-2 sm:flex-row"
           >
-            <div className="relative flex-1">
-              <SearchIcon
-                className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Input
+            <InputGroup className="flex-1">
+              <InputGroupAddon>
+                <RiSearchLine
+                  className="text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </InputGroupAddon>
+              <InputGroupInput
                 aria-label="Nhập nguyên liệu"
                 placeholder="Ví dụ: thịt gà, cà chua, hành lá..."
-                className="h-9 pl-8"
                 value={inputValue}
                 onChange={(event) => setInputValue(event.target.value)}
                 onKeyDown={handleKeyDown}
               />
-            </div>
+            </InputGroup>
             <Button type="submit" size="lg" className="h-9">
-              <PlusIcon data-icon="inline-start" />
+              <RiAddLine data-icon="inline-start" />
               Thêm nguyên liệu
             </Button>
           </form>
@@ -146,7 +156,7 @@ export function SearchRecipesPage() {
                     className="rounded-full p-0.5 hover:bg-foreground/10"
                     onClick={() => removeIngredient(item)}
                   >
-                    <XIcon className="size-3" />
+                    <RiCloseLine className="size-3" />
                   </button>
                 </Badge>
               ))}
@@ -168,14 +178,14 @@ export function SearchRecipesPage() {
 
       {ingredients.length === 0 ? (
         <EmptyState
-          icon={SparklesIcon}
+          icon={RiSparkling2Line}
           title="Chưa có nguyên liệu nào được chọn"
           description="Hãy nhập ít nhất một nguyên liệu ở phía trên để hệ thống gợi ý các món ăn phù hợp."
         />
       ) : suggestQuery.loading || ingredientsKey !== debouncedKey ? (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 6 }, (_, index) => (
-            <div key={index} className="space-y-3 rounded-lg border p-3">
+            <div key={index} className="space-y-3 rounded-lg  p-3">
               <Skeleton className="aspect-4/3 w-full rounded-md" />
               <Skeleton className="h-4 w-1/2" />
               <Skeleton className="h-5 w-4/5" />
@@ -201,7 +211,7 @@ export function SearchRecipesPage() {
             công thức phù hợp (ưu tiên món khớp nhiều nguyên liệu nhất)
           </p>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {sortedRecipes.map((recipe) => {
               const ratio =
                 recipe.totalIngredients > 0
@@ -215,7 +225,7 @@ export function SearchRecipesPage() {
 
               return (
                 <div key={recipe._id} className="flex flex-col gap-2">
-                  <div className="space-y-1.5 rounded-lg border bg-card px-3 py-2">
+                  <div className="space-y-1.5 rounded-lg  bg-card px-3 py-2">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-medium text-primary">
                         Khớp {recipe.matchCount}/{recipe.totalIngredients}{" "}
