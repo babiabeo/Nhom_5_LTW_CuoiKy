@@ -6,7 +6,7 @@ import { fetchMealPlan } from "./mealPlanSlice";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MealPlanTab } from "./MealPlanTab";
 import { ShoppingListTab } from "./ShoppingListTab";
-import { Printer } from "lucide-react";
+import { RiPrinterLine } from "@remixicon/react";
 
 function MealPlanPage() {
   const dispatch = useDispatch<AppDispatch>();
@@ -20,14 +20,16 @@ function MealPlanPage() {
 
   return (
     <section className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="font-heading text-3xl font-bold">Thực đơn tuần</h1>
+      <div className="flex items-center justify-between border-b border-border pb-5">
+        <h1 className="font-heading text-3xl font-bold print:text-black">
+          Thực đơn tuần
+        </h1>
         <Button
-          variant="outline"
+          variant="secondary"
           className="print:hidden"
           onClick={window.print}
         >
-          <Printer />
+          <RiPrinterLine />
           Lưu thành PDF
         </Button>
       </div>

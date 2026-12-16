@@ -1,6 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { EyeIcon, EyeOffIcon, StarIcon, Trash2Icon } from "lucide-react";
+import {
+  RiEyeLine,
+  RiEyeOffLine,
+  RiStarFill,
+  RiStarLine,
+  RiDeleteBinLine,
+} from "@remixicon/react";
 import { toast } from "@/components/ui/toast";
 import { cn } from "cn";
 import { RECIPES_API, type Review } from "@/api/recipe.api";
@@ -19,19 +25,24 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useAuth } from "@/contexts/AuthContext";
 import { useFetch } from "@/hooks/useFetch";
+import type { UserMe } from "@/api/user.api";
 
 interface ReviewSectionProps {
   recipeId: string;
   authorId: string;
+  user: UserMe | null;
   onChanged?: () => void;
 }
 
-function ReviewSection({ recipeId, authorId, onChanged }: ReviewSectionProps) {
-  const { user } = useAuth();
+function ReviewSection({ user, recipeId, authorId, onChanged }: ReviewSectionProps) {
   const isAdmin = user?.role === "admin";
   const isAuthor = Boolean(user && user._id === authorId);
 
@@ -176,29 +187,34 @@ function ReviewSection({ recipeId, authorId, onChanged }: ReviewSectionProps) {
             <form className="space-y-4" onSubmit={handleSubmit}>
               <div className="space-y-2">
                 <div className="flex items-center gap-1">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      type="button"
-                      onClick={() => {
-                        setRating(star);
-                        if (formError) {
-                          setFormError("");
-                        }
-                      }}
-                      aria-label={`${star} sao`}
-                      className="rounded-md p-1 transition-colors hover:bg-muted"
-                    >
-                      <StarIcon
-                        className={cn(
-                          "size-6",
-                          star <= rating
-                            ? "fill-amber-500 text-amber-500"
-                            : "text-muted-foreground/40",
-                        )}
-                      />
-                    </button>
-                  ))}
+                  {[1, 2, 3, 4, 5].map((star) => {
+                    const RatingStar =
+                      star <= rating ? RiStarFill : RiStarLine;
+
+                    return (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => {
+                          setRating(star);
+                          if (formError) {
+                            setFormError("");
+                          }
+                        }}
+                        aria-label={`${star} sao`}
+                        className="rounded-md p-1 transition-colors hover:bg-muted"
+                      >
+                        <RatingStar
+                          size={28}
+                          className={cn(
+                            star <= rating
+                              ? "text-amber-500"
+                              : "text-muted-foreground/40",
+                          )}
+                        />
+                      </button>
+                    );
+                  })}
                   {rating > 0 && (
                     <span className="ml-2 text-xs text-muted-foreground">
                       {rating} / 5 sao
@@ -239,7 +255,7 @@ function ReviewSection({ recipeId, authorId, onChanged }: ReviewSectionProps) {
         <Card>
           <CardContent className="flex items-center justify-between gap-4 py-4">
             <p className="text-sm text-destructive">{error}</p>
-            <Button variant="outline" size="sm" onClick={refetch}>
+            <Button variant="secondary" size="sm" onClick={refetch}>
               Thử lại
             </Button>
           </CardContent>
@@ -258,111 +274,148 @@ function ReviewSection({ recipeId, authorId, onChanged }: ReviewSectionProps) {
         <div className="space-y-3">
           {reviews.map((review) => {
             const isOwner = Boolean(user && review.user?._id === user._id);
+            const reviewerName = review.user?.name || "Người dùng";
+            const reviewerInitial =
+              reviewerName.trim().charAt(0).toUpperCase() || "U";
 
             return (
               <Card
                 key={review._id}
                 className={cn(review.isHidden && "opacity-60")}
               >
-                <CardContent className="space-y-2 py-4">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {review.user?._id ? (
-                          <Link
-                            to={`/users/${review.user._id}`}
-                            className="font-medium hover:underline"
-                          >
-                            {review.user.name}
-                          </Link>
-                        ) : (
-                          <span className="font-medium">Người dùng</span>
-                        )}
-                        <span className="text-xs text-muted-foreground">
-                          {new Date(review.createdAt).toLocaleDateString(
-                            "vi-VN",
-                            {
-                              day: "2-digit",
-                              month: "2-digit",
-                              year: "numeric",
-                            },
+                <CardContent className="py-4">
+                  <div className="flex items-start gap-4">
+                    {review.user?._id ? (
+                      <Link
+                        to={`/users/${review.user._id}`}
+                        className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        aria-label={`Trang cá nhân của ${reviewerName}`}
+                      >
+                        <Avatar className="size-14 text-lg sm:size-16 sm:text-xl">
+                          {review.user.avatarUrl && (
+                            <AvatarImage src={review.user.avatarUrl} alt="" />
                           )}
-                        </span>
-                        {review.isHidden && (
-                          <Badge variant="secondary">Đã ẩn</Badge>
-                        )}
-                      </div>
-                      <StarDisplay rating={review.rating} />
-                    </div>
+                          <AvatarFallback className="font-semibold text-primary">
+                            {reviewerInitial}
+                          </AvatarFallback>
+                        </Avatar>
+                      </Link>
+                    ) : (
+                      <Avatar className="size-14 shrink-0 text-lg sm:size-16 sm:text-xl">
+                        <AvatarFallback className="font-semibold text-primary">
+                          {reviewerInitial}
+                        </AvatarFallback>
+                      </Avatar>
+                    )}
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      {isAdmin && (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={togglingId === review._id}
-                          onClick={() => handleToggleVisibility(review._id)}
-                        >
-                          {review.isHidden ? (
-                            <>
-                              <EyeIcon className="size-3.5" />
-                              Hiện
-                            </>
-                          ) : (
-                            <>
-                              <EyeOffIcon className="size-3.5" />
-                              Ẩn
-                            </>
-                          )}
-                        </Button>
-                      )}
-
-                      {isOwner && (
-                        <AlertDialog>
-                          <AlertDialogTrigger
-                            render={
-                              <Button
-                                type="button"
-                                variant="destructive"
-                                size="sm"
-                                disabled={deletingId === review._id}
-                              />
-                            }
-                          >
-                            <Trash2Icon className="size-3.5" />
-                            Xóa
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>Xóa đánh giá</AlertDialogTitle>
-                              <AlertDialogDescription>
-                                Bạn có chắc chắn muốn xóa đánh giá này không?
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Hủy</AlertDialogCancel>
-                              <AlertDialogAction
-                                variant="destructive"
-                                disabled={deletingId === review._id}
-                                onClick={() => void handleDelete(review._id)}
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            {review.user?._id ? (
+                              <Link
+                                to={`/users/${review.user._id}`}
+                                className="font-medium hover:underline"
                               >
-                                {deletingId === review._id
-                                  ? "Đang xóa..."
-                                  : "Xóa"}
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
+                                {reviewerName}
+                              </Link>
+                            ) : (
+                              <span className="font-medium">
+                                {reviewerName}
+                              </span>
+                            )}
+                            <span className="text-xs text-muted-foreground">
+                              {new Date(review.createdAt).toLocaleDateString(
+                                "vi-VN",
+                                {
+                                  day: "2-digit",
+                                  month: "2-digit",
+                                  year: "numeric",
+                                },
+                              )}
+                            </span>
+                            {review.isHidden && (
+                              <Badge variant="secondary">Đã ẩn</Badge>
+                            )}
+                          </div>
+                          <StarDisplay rating={review.rating} />
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          {isAdmin && (
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              size="sm"
+                              disabled={togglingId === review._id}
+                              onClick={() => handleToggleVisibility(review._id)}
+                            >
+                              {review.isHidden ? (
+                                <>
+                                  <RiEyeLine size={16} />
+                                  Hiện
+                                </>
+                              ) : (
+                                <>
+                                  <RiEyeOffLine size={16} />
+                                  Ẩn
+                                </>
+                              )}
+                            </Button>
+                          )}
+
+                          {isOwner && (
+                            <AlertDialog>
+                              <AlertDialogTrigger
+                                render={
+                                  <Button
+                                    type="button"
+                                    variant="destructive"
+                                    size="sm"
+                                    disabled={deletingId === review._id}
+                                  />
+                                }
+                              >
+                                <RiDeleteBinLine className="size-3.5" />
+                                Xóa
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>
+                                    Xóa đánh giá
+                                  </AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    Bạn có chắc chắn muốn xóa đánh giá này
+                                    không?
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Hủy</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    variant="destructive"
+                                    disabled={deletingId === review._id}
+                                    onClick={() =>
+                                      void handleDelete(review._id)
+                                    }
+                                  >
+                                    {deletingId === review._id
+                                      ? "Đang xóa..."
+                                      : "Xóa"}
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          )}
+                        </div>
+                      </div>
+
+                      {review.comment && (
+                        <p className="text-sm whitespace-pre-line">
+                          {review.comment}
+                        </p>
                       )}
                     </div>
                   </div>
-
-                  {review.comment && (
-                    <p className="text-sm whitespace-pre-line">
-                      {review.comment}
-                    </p>
-                  )}
                 </CardContent>
               </Card>
             );

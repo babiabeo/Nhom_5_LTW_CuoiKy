@@ -1,14 +1,14 @@
 import { useMemo } from "react";
 import { Link, useParams } from "react-router";
 import {
-  AlertTriangleIcon,
-  ArrowLeftIcon,
-  ChefHatIcon,
-  Clock3Icon,
-  UserIcon,
-  UtensilsIcon,
-  XCircleIcon,
-} from "lucide-react";
+  RiErrorWarningLine,
+  RiArrowLeftLine,
+  RiRestaurant2Line,
+  RiTimeLine,
+  RiUserLine,
+  RiRestaurantLine,
+  RiCloseCircleLine,
+} from "@remixicon/react";
 import { RECIPES_API } from "@/api/recipe.api";
 import { DifficultyBadge } from "@/components/shared/DifficultyBadge";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -23,9 +23,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFetch } from "@/hooks/useFetch";
 import { ServingsScaler } from "../components/ServingsScaler";
+import { useAuth } from "@/contexts/AuthContext";
 
 export function RecipeDetailPage() {
   const { recipeId = "" } = useParams();
+  const { user } = useAuth();
 
   const {
     data: recipe,
@@ -57,10 +59,11 @@ export function RecipeDetailPage() {
       <section className="space-y-6">
         <Button
           variant="ghost"
+          className="w-fit self-start"
           nativeButton={false}
           render={<Link to="/recipes" />}
         >
-          <ArrowLeftIcon data-icon="inline-start" />
+          <RiArrowLeftLine data-icon="inline-start" />
           Quay lại danh sách
         </Button>
         <EmptyState
@@ -78,10 +81,11 @@ export function RecipeDetailPage() {
     <section className="space-y-6">
       <Button
         variant="ghost"
+        className="w-fit self-start"
         nativeButton={false}
         render={<Link to="/recipes" />}
       >
-        <ArrowLeftIcon data-icon="inline-start" />
+        <RiArrowLeftLine data-icon="inline-start" />
         Quay lại danh sách
       </Button>
 
@@ -90,18 +94,21 @@ export function RecipeDetailPage() {
           role="status"
           className={
             recipe.status === "pending"
-              ? "flex flex-wrap items-center justify-between gap-3 rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-900 dark:border-yellow-800 dark:bg-yellow-950/40 dark:text-yellow-200"
-              : "flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"
+              ? "flex flex-wrap items-center justify-between gap-3 rounded-lg   bg-yellow-50 px-4 py-3 text-sm text-yellow-900  dark:bg-yellow-950/40 dark:text-yellow-200"
+              : "flex flex-wrap items-center justify-between gap-3 rounded-lg   bg-red-50 px-4 py-3 text-sm text-red-900  dark:bg-red-950/40 dark:text-red-200"
           }
         >
           <div className="flex items-center gap-2.5">
             {recipe.status === "pending" ? (
-              <AlertTriangleIcon
+              <RiErrorWarningLine
                 className="size-4 shrink-0"
                 aria-hidden="true"
               />
             ) : (
-              <XCircleIcon className="size-4 shrink-0" aria-hidden="true" />
+              <RiCloseCircleLine
+                className="size-4 shrink-0"
+                aria-hidden="true"
+              />
             )}
             <span>
               {recipe.status === "pending"
@@ -112,8 +119,8 @@ export function RecipeDetailPage() {
         </div>
       )}
 
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="overflow-hidden rounded-xl border bg-muted aspect-4/3">
+      <section className="grid min-w-0 grid-cols-1 gap-[clamp(1.25rem,3vw,2.5rem)] lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
+        <div className="aspect-[4/3] overflow-hidden rounded-3xl border border-border bg-muted max-[760px]:aspect-[16/10] max-[760px]:rounded-2xl">
           {recipe.imageUrl ? (
             <img
               src={recipe.imageUrl}
@@ -122,41 +129,41 @@ export function RecipeDetailPage() {
             />
           ) : (
             <div className="flex size-full items-center justify-center text-muted-foreground">
-              <UtensilsIcon className="size-12" aria-hidden="true" />
+              <RiRestaurantLine className="size-12" aria-hidden="true" />
             </div>
           )}
         </div>
 
-        <div className="flex flex-col gap-4">
-          <div className="space-y-4">
+        <div className="flex min-w-0 flex-col justify-center gap-[clamp(1.25rem,2.5vw,2rem)]">
+          <div className="space-y-5">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline">{recipe.category.name}</Badge>
+              <Badge variant="secondary">{recipe.category.name}</Badge>
               <DifficultyBadge difficulty={recipe.difficulty} />
               {recipe.status !== "approved" && (
                 <StatusBadge status={recipe.status} />
               )}
             </div>
 
-            <h1 className="font-heading text-2xl font-bold sm:text-3xl">
+            <h1 className="max-w-[18ch] [overflow-wrap:anywhere] font-heading text-[clamp(2rem,4vw,3.75rem)] leading-[1.04] font-bold tracking-[-0.06em] max-[760px]:text-[clamp(2rem,9vw,3rem)]">
               {recipe.title}
             </h1>
 
             {recipe.description && (
-              <p className="text-sm leading-relaxed text-muted-foreground">
+              <p className="max-w-[62ch] text-base leading-[1.8] text-muted-foreground">
                 {recipe.description}
               </p>
             )}
 
-            <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <Clock3Icon className="size-4" aria-hidden="true" />
+            <div className="flex flex-wrap items-center gap-[0.65rem] text-sm text-muted-foreground">
+              <span className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-card px-3 py-[0.45rem]">
+                <RiTimeLine className="size-4" aria-hidden="true" />
                 {recipe.cookingTime} phút
               </span>
               <Link
                 to={`/users/${recipe.author._id}`}
-                className="inline-flex items-center gap-1.5 hover:text-foreground hover:underline"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-card px-3 py-[0.45rem] transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
               >
-                <UserIcon className="size-4" aria-hidden="true" />
+                <RiUserLine className="size-4" aria-hidden="true" />
                 {recipe.author.name}
               </Link>
             </div>
@@ -168,28 +175,32 @@ export function RecipeDetailPage() {
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pt-2">
+          <div className="flex flex-wrap items-center gap-3">
             <Button
               size="lg"
               nativeButton={false}
               render={<Link to={`/recipes/${recipe._id}/cook`} />}
             >
-              <ChefHatIcon data-icon="inline-start" />
+              <RiRestaurant2Line data-icon="inline-start" />
               Bắt đầu nấu
             </Button>
-            <AddToMealPlanButton
-              recipe={{ _id: recipe._id, title: recipe.title }}
-            />
-            <FavoriteButton recipeId={recipe._id} />
+            {user && (
+              <>
+                <AddToMealPlanButton
+                  recipe={{ _id: recipe._id, title: recipe.title }}
+                />
+                <FavoriteButton recipeId={recipe._id} />
+              </>
+            )}
           </div>
         </div>
       </section>
 
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.4fr]">
+      <section className="grid min-w-0 grid-cols-1 gap-[clamp(1.25rem,3vw,2.5rem)] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <ServingsScaler key={recipe._id} ingredients={recipe.ingredients} />
 
         <Card>
-          <CardHeader className="border-b">
+          <CardHeader className="">
             <CardTitle className="text-base">Các bước thực hiện</CardTitle>
           </CardHeader>
           <CardContent>
@@ -216,6 +227,7 @@ export function RecipeDetailPage() {
       </section>
 
       <ReviewSection
+        user={user}
         recipeId={recipe._id}
         authorId={recipe.author._id}
         onChanged={refetch}

@@ -19,7 +19,7 @@ function ShoppingByRecipe({ recipes }: ShoppingByRecipeProps) {
   return (
     <ul className="space-y-3">
       {recipes.map((recipe) => (
-        <li key={recipe.recipeId} className="rounded-md border p-4">
+        <li key={recipe.recipeId} className="rounded-md  p-4">
           <h3 className="font-semibold text-xl">{recipe.title}</h3>
           <p className="mt-1 text-sm text-muted-foreground">
             Dùng ở: {recipe.locations.join(", ")}

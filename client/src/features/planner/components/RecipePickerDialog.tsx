@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X } from "lucide-react";
+import { RiCloseLine } from "@remixicon/react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -46,7 +46,7 @@ function RecipePickerDialog({
     >
       <DialogContent
         showCloseButton={false}
-        className="grid max-h-[85dvh] w-[calc(100%-1rem)] max-w-xl grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden p-0 print:hidden sm:w-full"
+        className="grid max-h-[85dvh] grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden p-0 print:hidden sm:w-full"
       >
         <DialogHeader className="flex-row items-center justify-between gap-4 px-5 py-4">
           <DialogTitle className="text-base">{title}</DialogTitle>
@@ -57,7 +57,7 @@ function RecipePickerDialog({
             title="Đóng"
             onClick={onClose}
           >
-            <X aria-hidden="true" />
+            <RiCloseLine aria-hidden="true" />
           </Button>
         </DialogHeader>
         <RecipeSearchList

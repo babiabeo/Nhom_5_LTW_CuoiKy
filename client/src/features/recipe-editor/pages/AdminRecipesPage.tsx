@@ -1,11 +1,24 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { CheckIcon, PencilIcon, Trash2Icon, XIcon } from "lucide-react";
+import {
+  RiCheckLine,
+  RiPencilLine,
+  RiDeleteBinLine,
+  RiCloseLine,
+} from "@remixicon/react";
 import { toast } from "@/components/ui/toast";
 import { RECIPES_API, type RecipeSummary } from "@/api/recipe.api";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import {
   Table,
   TableBody,
@@ -101,7 +114,7 @@ export function AdminRecipesPage() {
 
   return (
     <section className="space-y-6">
-      <div>
+      <div className="border-b border-border pb-5">
         <h1 className="font-heading text-2xl font-bold sm:text-3xl">
           Quản lý công thức
         </h1>
@@ -110,7 +123,7 @@ export function AdminRecipesPage() {
         </p>
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex gap-3 items-center bg-card rounded-xl p-6 border border-border">
         <Input
           placeholder="Tìm theo tên công thức..."
           className="h-auto"
@@ -120,24 +133,26 @@ export function AdminRecipesPage() {
             setPage(1);
           }}
         />
-        <select
-          className="h-8 rounded-md border border-input bg-background px-2 text-sm"
+        <NativeSelect
+          aria-label="Lọc theo trạng thái"
+          className="w-fit min-w-[160px]"
+          size="sm"
           value={status}
           onChange={(event) => {
             setStatus(event.target.value as typeof status);
             setPage(1);
           }}
         >
-          <option value="pending">Chờ duyệt</option>
-          <option value="approved">Đã duyệt</option>
-          <option value="rejected">Từ chối</option>
-          <option value="all">Tất cả trạng thái</option>
-        </select>
+          <NativeSelectOption value="pending">Chờ duyệt</NativeSelectOption>
+          <NativeSelectOption value="approved">Đã duyệt</NativeSelectOption>
+          <NativeSelectOption value="rejected">Từ chối</NativeSelectOption>
+          <NativeSelectOption value="all">Tất cả trạng thái</NativeSelectOption>
+        </NativeSelect>
       </div>
 
-      <div className="overflow-hidden rounded-lg border">
+      <div className="overflow-hidden rounded-xl bg-card border border-border p-3">
         <Table>
-          <TableHeader className="bg-muted">
+          <TableHeader>
             <TableRow>
               <TableHead>Tên món</TableHead>
               <TableHead>Danh mục</TableHead>
@@ -183,35 +198,35 @@ export function AdminRecipesPage() {
                             void handleStatusChange(item._id, "approved")
                           }
                         >
-                          <CheckIcon />
+                          <RiCheckLine />
                           Duyệt
                         </Button>
                       )}
                       {item.status !== "rejected" && (
                         <Button
-                          variant="outline"
+                          variant="secondary"
                           onClick={() =>
                             void handleStatusChange(item._id, "rejected")
                           }
                         >
-                          <XIcon />
+                          <RiCloseLine />
                           Từ chối
                         </Button>
                       )}
                       <Button
                         size="icon"
-                        variant="outline"
+                        variant="secondary"
                         nativeButton={false}
                         render={<Link to={`/recipes/${item._id}/edit`} />}
                       >
-                        <PencilIcon />
+                        <RiPencilLine />
                       </Button>
                       <Button
                         size="icon"
                         variant="destructive"
                         onClick={() => void handleDeleteRecipe(item)}
                       >
-                        <Trash2Icon />
+                        <RiDeleteBinLine />
                       </Button>
                     </div>
                   </TableCell>
@@ -222,27 +237,43 @@ export function AdminRecipesPage() {
         </Table>
       </div>
 
-      <div className="flex items-center justify-between text-sm">
-        <span>
-          Trang {page} / {totalPages}
-        </span>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            disabled={page <= 1}
-            onClick={() => setPage((prev) => prev - 1)}
-          >
-            Trước
-          </Button>
-          <Button
-            variant="outline"
-            disabled={page >= totalPages}
-            onClick={() => setPage((prev) => prev + 1)}
-          >
-            Sau
-          </Button>
-        </div>
-      </div>
+      <Pagination className="pt-2">
+        <PaginationContent className="w-full justify-between">
+          <PaginationItem>
+            <PaginationPrevious
+              text="Trước"
+              aria-label="Trang trước"
+              aria-disabled={page <= 1}
+              className={
+                page <= 1 ? "pointer-events-none opacity-50" : undefined
+              }
+              onClick={() => {
+                if (page > 1) setPage((prev) => prev - 1);
+              }}
+            />
+          </PaginationItem>
+          <PaginationItem>
+            <span className="text-sm" aria-live="polite">
+              Trang {page} / {totalPages}
+            </span>
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationNext
+              text="Sau"
+              aria-label="Trang tiếp theo"
+              aria-disabled={page >= totalPages}
+              className={
+                page >= totalPages
+                  ? "pointer-events-none opacity-50"
+                  : undefined
+              }
+              onClick={() => {
+                if (page < totalPages) setPage((prev) => prev + 1);
+              }}
+            />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
     </section>
   );
 }

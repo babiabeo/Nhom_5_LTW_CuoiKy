@@ -1,5 +1,9 @@
 import { useState, type FormEvent } from "react";
-import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import {
+  RiPencilLine,
+  RiAddLine,
+  RiDeleteBinLine,
+} from "@remixicon/react";
 import { toast } from "@/components/ui/toast";
 import { CATEGORIES_API, type Category } from "@/api/category.api";
 import { Button } from "@/components/ui/button";
@@ -179,7 +183,7 @@ function AdminCategoriesPage() {
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
         <div>
           <h1 className="font-heading text-2xl font-bold sm:text-3xl">
             Quản lý danh mục
@@ -190,23 +194,23 @@ function AdminCategoriesPage() {
         </div>
 
         <Button type="button" onClick={openCreateDialog}>
-          <PlusIcon className="size-4" />
+          <RiAddLine className="size-4" />
           Thêm danh mục
         </Button>
       </div>
 
       {error && (
-        <div className="flex items-center justify-between gap-4 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+        <div className="flex items-center justify-between gap-4 rounded-lg bg-destructive/5 p-4">
           <p className="text-sm text-destructive">{error}</p>
-          <Button variant="outline" size="sm" onClick={refetch}>
+          <Button variant="secondary" size="sm" onClick={refetch}>
             Thử lại
           </Button>
         </div>
       )}
 
-      <div className="overflow-hidden rounded-lg border">
+      <div className="overflow-hidden rounded-xl bg-card border border-border p-3">
         <Table>
-          <TableHeader className="bg-muted">
+          <TableHeader>
             <TableRow>
               <TableHead>Tên danh mục</TableHead>
               <TableHead>Slug</TableHead>
@@ -237,11 +241,11 @@ function AdminCategoriesPage() {
                     <div className="inline-flex items-center gap-2">
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="secondary"
                         size="icon"
                         onClick={() => openEditDialog(category)}
                       >
-                        <PencilIcon />
+                        <RiPencilLine />
                       </Button>
                       <Button
                         type="button"
@@ -249,7 +253,7 @@ function AdminCategoriesPage() {
                         size="icon"
                         onClick={() => openDeleteDialog(category)}
                       >
-                        <Trash2Icon />
+                        <RiDeleteBinLine />
                       </Button>
                     </div>
                   </TableCell>
@@ -320,7 +324,7 @@ function AdminCategoriesPage() {
             <DialogFooter>
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 disabled={saving}
                 onClick={() => setFormOpen(false)}
               >
@@ -362,7 +366,7 @@ function AdminCategoriesPage() {
           {deleteError && (
             <p
               role="alert"
-              className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive"
+              className="rounded-md   bg-destructive/10 p-3 text-xs text-destructive"
             >
               {deleteError}
             </p>
@@ -371,7 +375,7 @@ function AdminCategoriesPage() {
           <DialogFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               disabled={isDeleting}
               onClick={() => {
                 setDeleting(null);

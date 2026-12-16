@@ -6,6 +6,7 @@ export interface User {
   _id: string;
   name: string;
   email: string;
+  avatarUrl?: string;
   role: "admin" | "user";
   createdAt: string;
 }
@@ -77,13 +78,25 @@ export const USERS_API = {
     axiosClient.get<unknown, User>(`/users/${id}`, { signal }),
   updateRole: (id: string, newRole: "admin" | "user") =>
     axiosClient.patch<unknown, User>(`/users/${id}/role`, { role: newRole }),
-  deleteUser: (id: string) =>
-    axiosClient.delete<unknown, string>(`/users/${id}`),
+  deleteUser: (id: string, password: string) =>
+    axiosClient.delete<unknown, string>(`/users/${id}`, {
+      data: { password },
+    }),
 
   getMe: (signal?: AbortSignal) =>
     axiosClient.get<unknown, UserMe>("/users/me", { signal }),
-  updateMe: (newName: string) =>
-    axiosClient.patch<unknown, UserMe>("/users/me", { name: newName }),
+  updateMe: (newName: string, avatar?: File) => {
+    if (!avatar) {
+      return axiosClient.patch<unknown, UserMe>("/users/me", {
+        name: newName,
+      });
+    }
+
+    const formData = new FormData();
+    formData.append("name", newName);
+    formData.append("avatar_image", avatar);
+    return axiosClient.patch<unknown, UserMe>("/users/me", formData);
+  },
   deleteMe: (password: string) =>
     axiosClient.delete<unknown, string>("/users/me", { data: { password } }),
 

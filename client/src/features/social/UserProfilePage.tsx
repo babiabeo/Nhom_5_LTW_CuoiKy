@@ -1,15 +1,29 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { CalendarIcon, UtensilsIcon } from "lucide-react";
+import {
+  RiCalendarLine,
+  RiRestaurantLine,
+} from "@remixicon/react";
 import { RECIPES_API } from "@/api/recipe.api";
 import { USERS_API } from "@/api/user.api";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { RecipeCard } from "@/components/shared/RecipeCard";
 import { FavoriteButton } from "@/components/slots/FavoriteButton";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFetch } from "@/hooks/useFetch";
 
@@ -53,7 +67,7 @@ function UserProfilePage() {
       <section className="space-y-6">
         <Card>
           <CardContent className="flex items-center gap-4 py-6">
-            <Skeleton className="size-12 rounded-full" />
+            <Skeleton className="size-20 rounded-full sm:size-24" />
             <div className="space-y-2">
               <Skeleton className="h-5 w-44" />
               <Skeleton className="h-4 w-32" />
@@ -76,7 +90,7 @@ function UserProfilePage() {
           }}
         />
         <div className="mt-4 flex justify-center">
-          <Button variant="outline" onClick={refetchProfile}>
+          <Button variant="secondary" onClick={refetchProfile}>
             Thử lại
           </Button>
         </div>
@@ -91,7 +105,10 @@ function UserProfilePage() {
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-4 py-6">
           <div className="flex items-center gap-4">
-            <Avatar size="lg" className="size-14 text-lg">
+            <Avatar className="size-20 text-3xl sm:size-24 sm:text-4xl">
+              {profile.avatarUrl && (
+                <AvatarImage src={profile.avatarUrl} alt="" />
+              )}
               <AvatarFallback>{initial}</AvatarFallback>
             </Avatar>
             <div className="space-y-1">
@@ -104,7 +121,7 @@ function UserProfilePage() {
                 </Badge>
               </div>
               <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-                <CalendarIcon className="size-3.5" />
+                <RiCalendarLine className="size-3.5" />
                 Tham gia từ{" "}
                 {new Date(profile.createdAt).toLocaleDateString("vi-VN", {
                   day: "2-digit",
@@ -115,9 +132,11 @@ function UserProfilePage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <UtensilsIcon className="size-4" />
-            <span>Đã đăng {total} công thức</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <RiRestaurantLine className="size-4" />
+              <span>Đã đăng {total} công thức</span>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -128,7 +147,7 @@ function UserProfilePage() {
         </h2>
 
         {loadingRecipes && (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {[1, 2, 3].map((item) => (
               <Card key={item}>
                 <Skeleton className="aspect-4/3 w-full" />
@@ -145,7 +164,7 @@ function UserProfilePage() {
           <Card>
             <CardContent className="flex items-center justify-between gap-4 py-6">
               <p className="text-sm text-destructive">{recipesError}</p>
-              <Button variant="outline" onClick={refetchRecipes}>
+              <Button variant="secondary" onClick={refetchRecipes}>
                 Thử lại
               </Button>
             </CardContent>
@@ -154,7 +173,7 @@ function UserProfilePage() {
 
         {!loadingRecipes && !recipesError && recipes.length === 0 && (
           <EmptyState
-            icon={UtensilsIcon}
+            icon={RiRestaurantLine}
             title="Chưa có công thức nào"
             description="Người dùng này chưa có công thức công khai nào."
           />
@@ -162,7 +181,7 @@ function UserProfilePage() {
 
         {!loadingRecipes && !recipesError && recipes.length > 0 && (
           <>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {recipes.map((recipe) => (
                 <div key={recipe._id} className="relative">
                   <Link to={`/recipes/${recipe._id}`} className="block h-full">
@@ -177,31 +196,44 @@ function UserProfilePage() {
             </div>
 
             {totalPages > 1 && (
-              <div className="flex items-center justify-between pt-2 text-sm">
-                <span>
-                  Trang {page} / {totalPages}
-                </span>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    disabled={page <= 1}
-                    onClick={() =>
-                      setPageState({ id, page: Math.max(1, page - 1) })
-                    }
-                  >
-                    Trước
-                  </Button>
-                  <Button
-                    variant="outline"
-                    disabled={page >= totalPages}
-                    onClick={() =>
-                      setPageState({ id, page: Math.min(totalPages, page + 1) })
-                    }
-                  >
-                    Sau
-                  </Button>
-                </div>
-              </div>
+              <Pagination className="pt-2">
+                <PaginationContent className="w-full justify-between">
+                  <PaginationItem>
+                    <PaginationPrevious
+                      text="Trước"
+                      aria-label="Trang trước"
+                      aria-disabled={page <= 1}
+                      className={
+                        page <= 1 ? "pointer-events-none opacity-50" : undefined
+                      }
+                      onClick={() => {
+                        if (page > 1) setPageState({ id, page: page - 1 });
+                      }}
+                    />
+                  </PaginationItem>
+                  <PaginationItem>
+                    <span className="text-sm" aria-live="polite">
+                      Trang {page} / {totalPages}
+                    </span>
+                  </PaginationItem>
+                  <PaginationItem>
+                    <PaginationNext
+                      text="Sau"
+                      aria-label="Trang tiếp theo"
+                      aria-disabled={page >= totalPages}
+                      className={
+                        page >= totalPages
+                          ? "pointer-events-none opacity-50"
+                          : undefined
+                      }
+                      onClick={() => {
+                        if (page < totalPages)
+                          setPageState({ id, page: page + 1 });
+                      }}
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
             )}
           </>
         )}

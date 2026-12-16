@@ -15,7 +15,7 @@ interface AuthContextValue {
   loading: boolean;
   login: (email: string, password: string) => Promise<UserMe>;
   register: (name: string, email: string, password: string) => Promise<UserMe>;
-  updateName: (name: string) => Promise<UserMe>;
+  updateProfile: (name: string, avatar?: File) => Promise<UserMe>;
   logout: () => void;
 }
 
@@ -96,15 +96,15 @@ function AuthProvider({ children }: { children: ReactNode }) {
     [authenticate],
   );
 
-  const updateName = useCallback(async (name: string) => {
-    const updatedUser = await USERS_API.updateMe(name);
+  const updateProfile = useCallback(async (name: string, avatar?: File) => {
+    const updatedUser = await USERS_API.updateMe(name, avatar);
     setUser(updatedUser);
     return updatedUser;
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, login, register, updateName, logout }),
-    [user, loading, login, register, updateName, logout],
+    () => ({ user, loading, login, register, updateProfile, logout }),
+    [user, loading, login, register, updateProfile, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

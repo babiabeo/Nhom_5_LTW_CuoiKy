@@ -22,7 +22,7 @@ function ShoppingByIngredient({
   }
 
   return (
-    <ul className="divide-y rounded-md border">
+    <ul className="divide-y rounded-md ">
       {items.map((item) => {
         return (
           <li key={item.key} className="p-3">

@@ -1,4 +1,7 @@
-import { Volume2, VolumeX } from "lucide-react";
+import {
+  RiVolumeUpLine,
+  RiVolumeMuteLine,
+} from "@remixicon/react";
 import { Button } from "@/components/ui/button";
 
 interface SoundToggleProps {
@@ -9,12 +12,12 @@ interface SoundToggleProps {
 function SoundToggle({ enabled, onToggle }: SoundToggleProps) {
   return (
     <Button
-      variant="outline"
+      variant="secondary"
       size="sm"
       aria-pressed={enabled}
       onClick={onToggle}
     >
-      {enabled ? <Volume2 /> : <VolumeX />}
+      {enabled ? <RiVolumeUpLine /> : <RiVolumeMuteLine />}
       {enabled ? "Có tiếng báo" : "Tắt tiếng"}
     </Button>
   );

@@ -15,7 +15,7 @@ function StepTimerToast({
 }: StepTimerToastProps) {
   return (
     <div
-      className="w-full max-w-md space-y-3 rounded-lg border bg-background p-4 text-foreground shadow-lg"
+      className="w-full max-w-md space-y-3 rounded-lg  bg-background p-4 text-foreground "
       role="status"
       aria-live="polite"
     >
@@ -24,7 +24,7 @@ function StepTimerToast({
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
       <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={onClose}>
+        <Button variant="secondary" onClick={onClose}>
           Đóng
         </Button>
         {onNavigate && (

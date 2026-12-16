@@ -1,25 +1,22 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { RiAddLine } from "@remixicon/react";
 import { toast } from "@/components/ui/toast";
 import { RECIPES_API } from "@/api/recipe.api";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { RecipeCard } from "@/components/shared/RecipeCard";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
 import { useFetch } from "@/hooks/useFetch";
+import { RecipeGridSkeleton } from "@/components/shared/RecipeGridSekeleton";
 
 type StatusFilter = "all" | "pending" | "approved" | "rejected";
 
@@ -88,14 +85,12 @@ export function MyRecipesPage() {
             Công thức của tôi
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {loading
-              ? "Đang tải công thức..."
-              : `${recipes.length} công thức`}
+            {loading ? "Đang tải công thức..." : `${recipes.length} công thức`}
           </p>
         </div>
 
         <Button nativeButton={false} render={<Link to="/recipes/new" />}>
-          <PlusIcon />
+          <RiAddLine />
           Tạo công thức
         </Button>
       </div>
@@ -116,7 +111,7 @@ export function MyRecipesPage() {
       </Tabs>
 
       {loading ? (
-        <p className="text-sm text-muted-foreground">Đang tải công thức...</p>
+        <RecipeGridSkeleton />
       ) : recipes.length === 0 ? (
         <EmptyState
           title="Không có công thức nào"
@@ -124,80 +119,58 @@ export function MyRecipesPage() {
         />
       ) : (
         <>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {recipes.map((recipe) => (
               <div key={recipe._id} className="flex flex-col gap-2">
-                <Link to={`/recipes/${recipe._id}`} className="flex-1">
-                  <RecipeCard recipe={recipe} showStatus />
-                </Link>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    className="flex-1"
-                    nativeButton={false}
-                    render={<Link to={`/recipes/${recipe._id}/edit`} />}
-                  >
-                    <PencilIcon />
-                    Chỉnh sửa
-                  </Button>
-
-                  <AlertDialog>
-                    <AlertDialogTrigger
-                      render={
-                        <Button
-                          variant="destructive"
-                          disabled={deletingId === recipe._id}
-                        />
-                      }
-                    >
-                      <Trash2Icon />
-                      Xóa
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Xóa công thức</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          Bạn có chắc muốn xóa "{recipe.title}"? Thao tác này
-                          không thể hoàn tác.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Hủy</AlertDialogCancel>
-                        <AlertDialogAction
-                          variant="destructive"
-                          onClick={() => void handleDelete(recipe._id)}
-                        >
-                          Xác nhận xóa
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                </div>
+                <RecipeCard
+                  recipe={recipe}
+                  optionDeleteHandle={{
+                    deletingId,
+                    handleDelete,
+                  }}
+                  showStatus
+                />
               </div>
             ))}
           </div>
 
-          <div className="flex items-center justify-between text-sm">
-            <span>
-              Trang {page} / {totalPages}
-            </span>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                disabled={page <= 1}
-                onClick={() => setPage((prev) => prev - 1)}
-              >
-                Trước
-              </Button>
-              <Button
-                variant="outline"
-                disabled={page >= totalPages}
-                onClick={() => setPage((prev) => prev + 1)}
-              >
-                Sau
-              </Button>
-            </div>
-          </div>
+          <Pagination className="pt-2">
+            <PaginationContent className="w-full justify-between">
+              <PaginationItem>
+                <PaginationPrevious
+                  text="Trước"
+                  aria-label="Trang trước"
+                  aria-disabled={page <= 1}
+                  className={
+                    page <= 1 ? "pointer-events-none opacity-50" : undefined
+                  }
+                  onClick={() => {
+                    if (page > 1) setPage((prev) => prev - 1);
+                  }}
+                />
+              </PaginationItem>
+              <PaginationItem>
+                <span className="text-sm" aria-live="polite">
+                  Trang {page} / {totalPages}
+                </span>
+              </PaginationItem>
+              <PaginationItem>
+                <PaginationNext
+                  text="Sau"
+                  aria-label="Trang tiếp theo"
+                  aria-disabled={page >= totalPages}
+                  className={
+                    page >= totalPages
+                      ? "pointer-events-none opacity-50"
+                      : undefined
+                  }
+                  onClick={() => {
+                    if (page < totalPages) setPage((prev) => prev + 1);
+                  }}
+                />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
         </>
       )}
     </section>

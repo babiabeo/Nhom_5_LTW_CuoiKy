@@ -1,11 +1,17 @@
 import { useState } from "react";
-import { Pause, Play, RotateCcw } from "lucide-react";
+import {
+  RiPauseLine,
+  RiPlayLine,
+  RiRefreshLine,
+} from "@remixicon/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import type { StepTimerState } from "../hooks/useStepTimers";
 
 interface TimerControlsProps {
+  id: string;
   title: string;
   inputLabel: string;
   suggestedMinutes: number | null;
@@ -54,6 +60,7 @@ function formatTime(seconds: number) {
 }
 
 function TimerControls({
+  id,
   title,
   inputLabel,
   suggestedMinutes,
@@ -64,6 +71,8 @@ function TimerControls({
   onResume,
   onReset,
 }: TimerControlsProps) {
+  const minutesInputId = `${id}-minutes`;
+  const secondsInputId = `${id}-seconds`;
   const [minutes, setMinutes] = useState(() =>
     suggestedMinutes === null ? "" : String(suggestedMinutes),
   );
@@ -96,45 +105,57 @@ function TimerControls({
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-3">
-          <label className="space-y-2 text-center text-xs font-medium text-muted-foreground">
-            <span className="block uppercase tracking-wider">Phút</span>
+          <div className="space-y-2 text-center text-xs font-medium text-muted-foreground">
+            <Label
+              htmlFor={minutesInputId}
+              className="block uppercase tracking-wider"
+            >
+              Phút
+            </Label>
             <Input
+              id={minutesInputId}
               type="number"
               min="0"
               max="999"
               step="1"
               value={minutes}
               aria-invalid={Boolean(showValidation && durationError)}
+              aria-label={`Số phút cho ${inputLabel}`}
               disabled={timer.status !== "idle"}
               onChange={(event) => {
                 setMinutes(event.target.value);
                 setShowValidation(true);
               }}
-              aria-label={`Số phút cho ${inputLabel}`}
               className="h-14 text-center font-mono text-2xl font-semibold tabular-nums md:text-2xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
-          </label>
+          </div>
           <span className="pb-3 text-3xl font-semibold text-muted-foreground">
             :
           </span>
-          <label className="space-y-2 text-center text-xs font-medium text-muted-foreground">
-            <span className="block uppercase tracking-wider">Giây</span>
+          <div className="space-y-2 text-center text-xs font-medium text-muted-foreground">
+            <Label
+              htmlFor={secondsInputId}
+              className="block uppercase tracking-wider"
+            >
+              Giây
+            </Label>
             <Input
+              id={secondsInputId}
               type="number"
               min="0"
               max="59"
               step="1"
               value={seconds}
               aria-invalid={Boolean(showValidation && durationError)}
+              aria-label={`Số giây cho ${inputLabel}`}
               disabled={timer.status !== "idle"}
               onChange={(event) => {
                 setSeconds(event.target.value);
                 setShowValidation(true);
               }}
-              aria-label={`Số giây cho ${inputLabel}`}
               className="h-14 text-center font-mono text-2xl font-semibold tabular-nums md:text-2xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
-          </label>
+          </div>
         </div>
         {timer.status !== "idle" && (
           <div className="space-y-1 rounded-xl text-center">
@@ -153,23 +174,23 @@ function TimerControls({
         )}
         <div className="flex gap-2">
           {timer.status === "running" ? (
-            <Button className="flex-1" variant="outline" onClick={onPause}>
-              <Pause aria-hidden="true" />
+            <Button className="flex-1" variant="secondary" onClick={onPause}>
+              <RiPauseLine aria-hidden="true" />
               Tạm dừng
             </Button>
           ) : timer.status === "paused" ? (
             <Button className="flex-1" onClick={onResume}>
-              <Play aria-hidden="true" />
+              <RiPlayLine aria-hidden="true" />
               Tiếp tục
             </Button>
           ) : (
             <Button className="flex-1" onClick={handleStart}>
-              <Play aria-hidden="true" />
+              <RiPlayLine aria-hidden="true" />
               {timer.status === "finished" ? "Bắt đầu lại" : "Bắt đầu"}
             </Button>
           )}
-          <Button variant="outline" onClick={handleReset}>
-            <RotateCcw aria-hidden="true" />
+          <Button variant="secondary" onClick={handleReset}>
+            <RiRefreshLine aria-hidden="true" />
             Đặt lại
           </Button>
         </div>
