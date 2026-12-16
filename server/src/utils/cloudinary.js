@@ -1,11 +1,11 @@
 import { v2 as cloudinary } from "cloudinary";
 
-export function uploadToCloudinary(buffer) {
+function uploadToCloudinaryFolder(buffer, folder) {
   return new Promise((resolve, reject) => {
     cloudinary.uploader
       .upload_stream(
         {
-          folder: "cookbook_recipes",
+          folder,
           resource_type: "image",
         },
         (err, res) => {
@@ -17,7 +17,15 @@ export function uploadToCloudinary(buffer) {
   });
 }
 
-export function getPublicIdFromUrl(url) {
+export function uploadToCloudinary(buffer) {
+  return uploadToCloudinaryFolder(buffer, "cookbook_recipes");
+}
+
+export function uploadAvatarToCloudinary(buffer) {
+  return uploadToCloudinaryFolder(buffer, "avatars");
+}
+
+function getPublicIdFromUrl(url) {
   if (!url || !url.includes("res.cloudinary.com")) return null;
   const match = url.match(/\/upload\/(?:v\d+\/)?(.+)\.[^.]+$/);
   return match ? match[1] : null;
