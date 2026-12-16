@@ -5,6 +5,10 @@ import User from "../models/User.js";
 import MealPlan from "../models/MealPlan.js";
 import Recipe from "../models/Recipe.js";
 
+import {
+  uploadAvatarToCloudinary,
+  deleteCloudinaryImage,
+} from "../utils/cloudinary.js";
 import { errJson, successJson } from "../utils/json.js";
 
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
@@ -46,7 +50,7 @@ export async function getAllUsers(req, res, next) {
 
     const [users, total] = await Promise.all([
       User.find(filter)
-        .select("name email role createdAt")
+        .select("name email role avatarUrl createdAt")
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
@@ -73,7 +77,7 @@ export async function getAllUsers(req, res, next) {
 export async function getUser(req, res, next) {
   try {
     const user = await User.findById(req.params.id)
-      .select("name email role createdAt")
+      .select("name email role avatarUrl createdAt")
       .lean();
     if (!user) {
       return res.status(404).json(errJson("Không tìm thấy người dùng"));
@@ -111,7 +115,7 @@ export async function updateUserRole(req, res, next) {
       { $set: { role } },
       { returnDocument: "after", runValidators: true },
     )
-      .select("name email role createdAt")
+      .select("name email role avatarUrl createdAt")
       .lean();
 
     if (!updatedUser) {
@@ -135,9 +139,14 @@ export async function deleteUser(req, res, next) {
     if (id === req.user.id) {
       return res
         .status(400)
-        .json(errJson("Không thể tự xóa tài khoản của chính mình theo cách này"));
+        .json(
+          errJson("Không thể tự xóa tài khoản của chính mình theo cách này"),
+        );
     }
 
+    const recipes = await Recipe.find({ author: id })
+      .select("imageUrl")
+      .lean();
     const deletedUser = await User.findByIdAndDelete(id).lean();
     if (!deletedUser) {
       return res.status(404).json(errJson("Không tìm thấy người dùng"));
@@ -148,6 +157,12 @@ export async function deleteUser(req, res, next) {
       Recipe.deleteMany({ author: id }),
     ]);
 
+    const imageUrls = [
+      deletedUser.avatarUrl,
+      ...recipes.map((recipe) => recipe.imageUrl),
+    ].filter(Boolean);
+    await Promise.all(imageUrls.map((url) => deleteCloudinaryImage(url)));
+
     return res.status(200).json(successJson("Đã xoá thành công."));
   } catch (error) {
     next(error);
@@ -157,7 +172,7 @@ export async function deleteUser(req, res, next) {
 export async function getMe(req, res, next) {
   try {
     const user = await User.findById(req.user.id)
-      .select("name email role favorites createdAt")
+      .select("name email role avatarUrl favorites createdAt")
       .lean();
     if (!user) {
       return res.status(404).json(errJson("Không tìm thấy người dùng"));
@@ -170,6 +185,8 @@ export async function getMe(req, res, next) {
 }
 
 export async function updateMe(req, res, next) {
+  let uploadedAvatarUrl = null;
+
   try {
     const allowedUpdates = {};
 
@@ -183,26 +200,39 @@ export async function updateMe(req, res, next) {
       allowedUpdates.name = cleanName;
     }
 
-    if (Object.keys(allowedUpdates).length === 0) {
+    if (!req.file && Object.keys(allowedUpdates).length === 0) {
       return res
         .status(400)
         .json(errJson("Không có dữ liệu hợp lệ để cập nhật"));
     }
 
-    const updatedUser = await User.findByIdAndUpdate(
-      req.user.id,
-      { $set: allowedUpdates },
-      { returnDocument: "after", runValidators: true },
-    )
-      .select("name email role favorites createdAt")
-      .lean();
-
-    if (!updatedUser) {
+    const user = await User.findById(req.user.id).select(
+      "name email role avatarUrl favorites createdAt",
+    );
+    if (!user) {
       return res.status(404).json(errJson("Không tìm thấy người dùng"));
     }
 
-    return res.status(200).json(successJson(updatedUser));
+    const oldAvatarUrl = user.avatarUrl;
+    if (req.file) {
+      const imgRes = await uploadAvatarToCloudinary(req.file.buffer);
+      uploadedAvatarUrl = imgRes.secure_url;
+      allowedUpdates.avatarUrl = uploadedAvatarUrl;
+    }
+
+    Object.assign(user, allowedUpdates);
+    await user.save();
+
+    if (uploadedAvatarUrl && oldAvatarUrl) {
+      await deleteCloudinaryImage(oldAvatarUrl);
+    }
+
+    return res.status(200).json(successJson(user));
   } catch (error) {
+    if (uploadedAvatarUrl) {
+      await deleteCloudinaryImage(uploadedAvatarUrl);
+    }
+
     next(error);
   }
 }
@@ -226,11 +256,21 @@ export async function deleteMe(req, res, next) {
       return res.status(401).json(errJson("Mật khẩu xác nhận không chính xác"));
     }
 
+    const recipes = await Recipe.find({ author: req.user.id })
+      .select("imageUrl")
+      .lean();
+
     await Promise.all([
       User.findByIdAndDelete(req.user.id),
       MealPlan.deleteOne({ user: req.user.id }),
       Recipe.deleteMany({ author: req.user.id }),
     ]);
+
+    const imageUrls = [
+      user.avatarUrl,
+      ...recipes.map((recipe) => recipe.imageUrl),
+    ].filter(Boolean);
+    await Promise.all(imageUrls.map((url) => deleteCloudinaryImage(url)));
 
     return res.status(200).json(successJson("Tài khoản đã được xóa vĩnh viễn"));
   } catch (error) {
@@ -247,7 +287,7 @@ export async function getFavorites(req, res, next) {
         select:
           "title imageUrl cookingTime difficulty averageRating reviewCount author category",
         populate: [
-          { path: "author", select: "name role" },
+          { path: "author", select: "name role avatarUrl" },
           { path: "category", select: "name slug" },
         ],
       })

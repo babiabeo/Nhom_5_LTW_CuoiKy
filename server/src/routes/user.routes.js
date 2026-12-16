@@ -14,12 +14,18 @@ import {
   deleteUser,
 } from "../controllers/user.controller.js";
 import { checkAdmin, verifyToken } from "../middlewares/auth.middleware.js";
+import { uploadImage } from "../middlewares/upload.middleware.js";
 
 const router = express.Router();
 
 router.get("/", verifyToken(true), checkAdmin, getAllUsers);
 router.get("/me", verifyToken(true), getMe);
-router.patch("/me", verifyToken(true), updateMe);
+router.patch(
+  "/me",
+  verifyToken(true),
+  uploadImage.single("avatar_image"),
+  updateMe,
+);
 router.delete("/me", verifyToken(true), deleteMe);
 
 router.get("/me/favorites", verifyToken(true), getFavorites);
