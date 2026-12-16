@@ -6,7 +6,7 @@ import {
 } from "react";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 
-export type Theme = "light" | "dark";
+type Theme = "light" | "dark";
 
 interface ThemeContextValue {
   theme: Theme;

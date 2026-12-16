@@ -8,7 +8,7 @@ export interface RecipeSummary {
   title: string;
   description?: string;
   imageUrl: string;
-  cookingTime: number; // in minute
+  cookingTime: number;
   difficulty: Difficulty;
   category: {
     _id: string;
@@ -73,7 +73,7 @@ interface RecipesAPIBody extends Pick<
   "title" | "cookingTime" | "difficulty" | "ingredients" | "steps"
 > {
   description?: string;
-  category: string; // category id
+  category: string;
   image: File;
 }
 

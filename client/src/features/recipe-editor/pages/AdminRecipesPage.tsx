@@ -11,7 +11,10 @@ import { RECIPES_API, type RecipeSummary } from "@/api/recipe.api";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import {
   Pagination,
   PaginationContent,
@@ -28,6 +31,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useFetch } from "@/hooks/useFetch";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export function AdminRecipesPage() {
   const [status, setStatus] = useState<
@@ -35,6 +46,10 @@ export function AdminRecipesPage() {
   >("pending");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+
+  const [deleting, setDeleting] = useState<RecipeSummary | null>(null);
+  const [deleteError, setDeleteError] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const {
     data: recipesData,
@@ -93,22 +108,34 @@ export function AdminRecipesPage() {
     }
   };
 
-  const handleDeleteRecipe = async (recipe: RecipeSummary) => {
-    if (!window.confirm(`Xóa công thức "${recipe.title}"?`)) return;
+  const openDeleteDialog = (recipe: RecipeSummary) => {
+    setDeleting(recipe);
+    setDeleteError("");
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleting) {
+      return;
+    }
+
+    setIsDeleting(true);
+    setDeleteError("");
     try {
-      await RECIPES_API.delete(recipe._id);
+      await RECIPES_API.delete(deleting._id);
       toast.add({
         type: "success",
         description: "Đã xóa công thức.",
       });
+      setDeleting(null);
       refetchRecipes();
     } catch (requestError) {
-      toast.add({
-        type: "success",
-        description:
-          (requestError as { message?: string })?.message ||
-          "Không thể xóa công thức.",
-      });
+      const message =
+        (requestError as { message?: string })?.message ||
+        "Không thể xóa công thức.";
+      setDeleteError(message);
+      toast.add({ type: "error", description: message, priority: "high" });
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -123,10 +150,10 @@ export function AdminRecipesPage() {
         </p>
       </div>
 
-      <div className="flex gap-3 items-center bg-card rounded-xl p-6 border border-border">
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:p-6">
         <Input
           placeholder="Tìm theo tên công thức..."
-          className="h-auto"
+          className="h-8 w-full min-w-0 text-sm sm:h-9 sm:flex-1 sm:text-base"
           value={search}
           onChange={(event) => {
             setSearch(event.target.value);
@@ -135,7 +162,7 @@ export function AdminRecipesPage() {
         />
         <NativeSelect
           aria-label="Lọc theo trạng thái"
-          className="w-fit min-w-[160px]"
+          className="w-full min-w-[160px] sm:w-fit [&>select]:text-xs sm:[&>select]:text-sm"
           size="sm"
           value={status}
           onChange={(event) => {
@@ -224,7 +251,7 @@ export function AdminRecipesPage() {
                       <Button
                         size="icon"
                         variant="destructive"
-                        onClick={() => void handleDeleteRecipe(item)}
+                        onClick={() => openDeleteDialog(item)}
                       >
                         <RiDeleteBinLine />
                       </Button>
@@ -236,6 +263,60 @@ export function AdminRecipesPage() {
           </TableBody>
         </Table>
       </div>
+
+      <Dialog
+        open={Boolean(deleting)}
+        onOpenChange={(open) => {
+          if (!open && !isDeleting) {
+            setDeleting(null);
+            setDeleteError("");
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Xác nhận xóa công thức</DialogTitle>
+            <DialogDescription>
+              Bạn có chắc chắn muốn xóa công thức{" "}
+              <span className="font-medium text-foreground">
+                {deleting?.title}
+              </span>
+              ?
+            </DialogDescription>
+          </DialogHeader>
+
+          {deleteError && (
+            <p
+              role="alert"
+              className="rounded-md   bg-destructive/10 p-3 text-xs text-destructive"
+            >
+              {deleteError}
+            </p>
+          )}
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={isDeleting}
+              onClick={() => {
+                setDeleting(null);
+                setDeleteError("");
+              }}
+            >
+              Hủy
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={isDeleting}
+              onClick={() => void handleConfirmDelete()}
+            >
+              {isDeleting ? "Đang xóa..." : "Xóa"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Pagination className="pt-2">
         <PaginationContent className="w-full justify-between">

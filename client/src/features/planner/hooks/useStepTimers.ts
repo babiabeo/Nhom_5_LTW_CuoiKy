@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCountdown } from "./useCountdown";
 
-export type StepTimerStatus = "idle" | "running" | "paused" | "finished";
+type StepTimerStatus = "idle" | "running" | "paused" | "finished";
 
 export interface StepTimerState {
   status: StepTimerStatus;

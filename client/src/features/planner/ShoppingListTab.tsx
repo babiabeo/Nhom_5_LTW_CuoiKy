@@ -45,7 +45,7 @@ function ShoppingListTab() {
 
   return (
     <section className="space-y-6">
-      <div className="space-y-2 print:hidden bg-card rounded-xl p-6 border border-border">
+      <div className="space-y-2 print:hidden bg-card rounded-xl p-4 md:p-6 border border-border">
         <p className="text-lg font-medium">Chọn ngày cần mua</p>
         <div className="flex flex-wrap gap-x-4 gap-y-2">
           {DAY_KEYS.map((day) => (
@@ -76,7 +76,7 @@ function ShoppingListTab() {
           Hãy chọn ít nhất một ngày để xem nguyên liệu cần mua.
         </p>
       ) : (
-        <div className="bg-card rounded-xl p-6 border border-border print:border-0 print:p-0 print:rounded-none">
+        <div className="bg-card rounded-xl p-4 md:p-6 border border-border print:border-0 print:p-0 print:rounded-none">
           <h1 className="text-lg font-medium mb-3">
             Danh sách nguyên liệu cần mua
           </h1>

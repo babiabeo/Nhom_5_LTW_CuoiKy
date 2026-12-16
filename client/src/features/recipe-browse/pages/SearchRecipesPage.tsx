@@ -120,7 +120,7 @@ export function SearchRecipesPage() {
             onSubmit={handleSubmit}
             className="flex flex-col gap-2 sm:flex-row"
           >
-            <InputGroup className="flex-1">
+            <InputGroup className="h-8 flex-1 sm:h-9">
               <InputGroupAddon>
                 <RiSearchLine
                   className="text-muted-foreground"
@@ -130,12 +130,17 @@ export function SearchRecipesPage() {
               <InputGroupInput
                 aria-label="Nhập nguyên liệu"
                 placeholder="Ví dụ: thịt gà, cà chua, hành lá..."
+                className="h-8 text-sm sm:h-9 sm:text-base"
                 value={inputValue}
                 onChange={(event) => setInputValue(event.target.value)}
                 onKeyDown={handleKeyDown}
               />
             </InputGroup>
-            <Button type="submit" size="lg" className="h-9">
+            <Button
+              type="submit"
+              size="lg"
+              className="h-8 text-xs sm:h-9 sm:text-sm"
+            >
               <RiAddLine data-icon="inline-start" />
               Thêm nguyên liệu
             </Button>

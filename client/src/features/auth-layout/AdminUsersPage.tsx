@@ -130,10 +130,10 @@ function AdminUsersPage() {
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">{total} tài khoản</p>
       </div>
-      <div className="flex gap-3 items-center bg-card rounded-xl p-6 border border-border">
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:p-6">
         <Input
           aria-label="Tìm người dùng"
-          className="h-auto"
+          className="h-8 w-full min-w-0 text-sm sm:h-9 sm:flex-1 sm:text-base"
           placeholder="Tìm theo tên hoặc email"
           value={search}
           onChange={(event) => {
@@ -143,7 +143,7 @@ function AdminUsersPage() {
         />
         <NativeSelect
           aria-label="Lọc theo vai trò"
-          className="w-fit min-w-[130px]"
+          className="w-full min-w-[130px] sm:w-fit [&>select]:text-xs sm:[&>select]:text-sm"
           size="sm"
           value={role}
           onChange={(event) => {
@@ -156,7 +156,7 @@ function AdminUsersPage() {
           <NativeSelectOption value="admin">Quản trị viên</NativeSelectOption>
         </NativeSelect>
       </div>
-      <div className="overflow-hidden rounded-xl bg-card border border-border p-6">
+      <div className="overflow-hidden rounded-xl bg-card border border-border p-4 md:p-6">
         <Table>
           <TableHeader>
             <TableRow>

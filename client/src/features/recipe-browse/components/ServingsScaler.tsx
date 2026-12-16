@@ -36,9 +36,21 @@ export function ServingsScaler({
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 ">
         <CardTitle className="text-base">Nguyên liệu</CardTitle>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full items-center justify-between gap-2">
           <span className="text-xs text-muted-foreground">Khẩu phần:</span>
+
           <div className="inline-flex items-center gap-1 rounded-md  p-0.5">
+            {servings !== baseServings && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                aria-label="Đặt lại khẩu phần mặc định"
+                onClick={() => setServings(baseServings)}
+              >
+                <RiRefreshLine />
+              </Button>
+            )}
             <Button
               type="button"
               variant="ghost"
@@ -63,17 +75,6 @@ export function ServingsScaler({
               <RiAddLine />
             </Button>
           </div>
-          {servings !== baseServings && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              aria-label="Đặt lại khẩu phần mặc định"
-              onClick={() => setServings(baseServings)}
-            >
-              <RiRefreshLine />
-            </Button>
-          )}
         </div>
       </CardHeader>
       <CardContent>
@@ -86,7 +87,7 @@ export function ServingsScaler({
             {scaledIngredients.map((item, index) => (
               <li
                 key={`${item.name}-${item.unit}-${index}`}
-                className="flex items-center justify-between gap-4 py-2.5 text-sm"
+                className="flex items-center justify-between gap-4 py-2.5 text-xs sm:text-sm"
               >
                 <span className="font-medium">{item.name}</span>
                 <span className="shrink-0 tabular-nums text-muted-foreground">

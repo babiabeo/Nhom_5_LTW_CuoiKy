@@ -1,21 +1,15 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import {
-  RiImageLine,
-  RiAddLine,
-  RiDeleteBinLine,
-} from "@remixicon/react";
+import { RiImageLine, RiAddLine, RiDeleteBinLine } from "@remixicon/react";
 import { CATEGORIES_API, type Category } from "@/api/category.api";
-import type {
-  Ingredient,
-  Recipe,
-  RecipeSummary,
-  Step,
-} from "@/api/recipe.api";
+import type { Ingredient, Recipe, RecipeSummary, Step } from "@/api/recipe.api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 
 export interface RecipeFormValues {
@@ -37,11 +31,7 @@ interface RecipeFormProps {
   onCancel: () => void;
 }
 
-const DIFFICULTIES: RecipeSummary["difficulty"][] = [
-  "Dễ",
-  "Trung bình",
-  "Khó",
-];
+const DIFFICULTIES: RecipeSummary["difficulty"][] = ["Dễ", "Trung bình", "Khó"];
 
 export function RecipeForm({
   initialData,
@@ -126,14 +116,11 @@ export function RecipeForm({
   const handleIngredientChange = (
     index: number,
     field: keyof Ingredient,
-    value: string,
+    value: string | number,
   ) => {
     setIngredients((prev) =>
       prev.map((item, idx) => {
         if (idx !== index) return item;
-        if (field === "quantity") {
-          return { ...item, quantity: Number(value) };
-        }
         return { ...item, [field]: value };
       }),
     );
@@ -207,7 +194,8 @@ export function RecipeForm({
     if (
       validIngredients.length === 0 ||
       validIngredients.some(
-        (item) => !Number.isFinite(item.quantity) || item.quantity <= 0 || !item.unit,
+        (item) =>
+          !Number.isFinite(item.quantity) || item.quantity <= 0 || !item.unit,
       )
     ) {
       setError("Mỗi nguyên liệu cần có đủ tên, số lượng (> 0) và đơn vị.");
@@ -389,10 +377,14 @@ export function RecipeForm({
                 step="any"
                 min={0.1}
                 placeholder="Số lượng"
-                value={item.quantity || ""}
-                onChange={(event) =>
-                  handleIngredientChange(index, "quantity", event.target.value)
-                }
+                value={isNaN(item.quantity) ? "" : item.quantity}
+                onChange={(event) => {
+                  handleIngredientChange(
+                    index,
+                    "quantity",
+                    parseFloat(event.target.value),
+                  );
+                }}
               />
               <Input
                 placeholder="Đơn vị (g, ml...)"
@@ -433,7 +425,9 @@ export function RecipeForm({
                 rows={2}
                 placeholder={`Mô tả chi tiết bước ${index + 1}...`}
                 value={step.instruction}
-                onChange={(event) => handleStepChange(index, event.target.value)}
+                onChange={(event) =>
+                  handleStepChange(index, event.target.value)
+                }
               />
               <Button
                 type="button"
