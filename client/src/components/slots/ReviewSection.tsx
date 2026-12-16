@@ -25,11 +25,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useFetch } from "@/hooks/useFetch";
@@ -42,7 +38,12 @@ interface ReviewSectionProps {
   onChanged?: () => void;
 }
 
-function ReviewSection({ user, recipeId, authorId, onChanged }: ReviewSectionProps) {
+function ReviewSection({
+  user,
+  recipeId,
+  authorId,
+  onChanged,
+}: ReviewSectionProps) {
   const isAdmin = user?.role === "admin";
   const isAuthor = Boolean(user && user._id === authorId);
 
@@ -161,7 +162,7 @@ function ReviewSection({ user, recipeId, authorId, onChanged }: ReviewSectionPro
 
       {!user && (
         <Card>
-          <CardContent className="py-4 text-sm text-muted-foreground">
+          <CardContent className="text-xs sm:text-sm text-muted-foreground">
             <Link to="/login" className="font-medium text-foreground underline">
               Đăng nhập
             </Link>{" "}
@@ -172,7 +173,7 @@ function ReviewSection({ user, recipeId, authorId, onChanged }: ReviewSectionPro
 
       {user && isAuthor && (
         <Card>
-          <CardContent className="py-4 text-sm text-muted-foreground">
+          <CardContent className="text-xs sm:text-sm text-muted-foreground">
             Bạn là tác giả của công thức này nên không thể tự đánh giá.
           </CardContent>
         </Card>
@@ -185,45 +186,42 @@ function ReviewSection({ user, recipeId, authorId, onChanged }: ReviewSectionPro
           </CardHeader>
           <CardContent>
             <form className="space-y-4" onSubmit={handleSubmit}>
-              <div className="space-y-2">
-                <div className="flex items-center gap-1">
-                  {[1, 2, 3, 4, 5].map((star) => {
-                    const RatingStar =
-                      star <= rating ? RiStarFill : RiStarLine;
+              <div className="flex items-center gap-1 -mt-4">
+                {[1, 2, 3, 4, 5].map((star) => {
+                  const RatingStar = star <= rating ? RiStarFill : RiStarLine;
 
-                    return (
-                      <button
-                        key={star}
-                        type="button"
-                        onClick={() => {
-                          setRating(star);
-                          if (formError) {
-                            setFormError("");
-                          }
-                        }}
-                        aria-label={`${star} sao`}
-                        className="rounded-md p-1 transition-colors hover:bg-muted"
-                      >
-                        <RatingStar
-                          size={28}
-                          className={cn(
-                            star <= rating
-                              ? "text-amber-500"
-                              : "text-muted-foreground/40",
-                          )}
-                        />
-                      </button>
-                    );
-                  })}
-                  {rating > 0 && (
-                    <span className="ml-2 text-xs text-muted-foreground">
-                      {rating} / 5 sao
-                    </span>
-                  )}
-                </div>
+                  return (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => {
+                        setRating(star);
+                        if (formError) {
+                          setFormError("");
+                        }
+                      }}
+                      aria-label={`${star} sao`}
+                      className="rounded-full p-1 transition-colors hover:bg-muted"
+                    >
+                      <RatingStar
+                        size={28}
+                        className={cn(
+                          star <= rating
+                            ? "text-amber-500"
+                            : "text-muted-foreground/40",
+                        )}
+                      />
+                    </button>
+                  );
+                })}
+                {rating > 0 && (
+                  <span className="ml-2 text-xs text-muted-foreground">
+                    {rating} / 5 sao
+                  </span>
+                )}
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-2 text-xs sm:text-sm">
                 <Label htmlFor="review-comment">Bình luận</Label>
                 <Textarea
                   id="review-comment"
@@ -248,7 +246,7 @@ function ReviewSection({ user, recipeId, authorId, onChanged }: ReviewSectionPro
       )}
 
       {loading && (
-        <p className="text-sm text-muted-foreground">Đang tải đánh giá...</p>
+        <p className="text-xs sm:text-sm text-muted-foreground">Đang tải đánh giá...</p>
       )}
 
       {!loading && error && (
@@ -258,14 +256,6 @@ function ReviewSection({ user, recipeId, authorId, onChanged }: ReviewSectionPro
             <Button variant="secondary" size="sm" onClick={refetch}>
               Thử lại
             </Button>
-          </CardContent>
-        </Card>
-      )}
-
-      {!loading && !error && reviews.length === 0 && (
-        <Card>
-          <CardContent className="py-6 text-center text-sm text-muted-foreground">
-            Chưa có đánh giá nào cho công thức này.
           </CardContent>
         </Card>
       )}
@@ -283,15 +273,15 @@ function ReviewSection({ user, recipeId, authorId, onChanged }: ReviewSectionPro
                 key={review._id}
                 className={cn(review.isHidden && "opacity-60")}
               >
-                <CardContent className="py-4">
-                  <div className="flex items-start gap-4">
+                <CardContent>
+                  <div className="flex items-center gap-2 sm:gap-4">
                     {review.user?._id ? (
                       <Link
                         to={`/users/${review.user._id}`}
                         className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         aria-label={`Trang cá nhân của ${reviewerName}`}
                       >
-                        <Avatar className="size-14 text-lg sm:size-16 sm:text-xl">
+                        <Avatar className="size-10 md:size-14 text-lg sm:text-xl">
                           {review.user.avatarUrl && (
                             <AvatarImage src={review.user.avatarUrl} alt="" />
                           )}
@@ -301,30 +291,30 @@ function ReviewSection({ user, recipeId, authorId, onChanged }: ReviewSectionPro
                         </Avatar>
                       </Link>
                     ) : (
-                      <Avatar className="size-14 shrink-0 text-lg sm:size-16 sm:text-xl">
+                      <Avatar className="size-10 md:size-14 shrink-0 text-lg sm:size-16 sm:text-xl">
                         <AvatarFallback className="font-semibold text-primary">
                           {reviewerInitial}
                         </AvatarFallback>
                       </Avatar>
                     )}
 
-                    <div className="min-w-0 flex-1 space-y-2">
-                      <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-start justify-between gap-3">
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
                             {review.user?._id ? (
                               <Link
                                 to={`/users/${review.user._id}`}
-                                className="font-medium hover:underline"
+                                className="font-medium hover:underline max-sm:text-xs"
                               >
                                 {reviewerName}
                               </Link>
                             ) : (
-                              <span className="font-medium">
+                              <span className="font-medium max-sm:text-xs">
                                 {reviewerName}
                               </span>
                             )}
-                            <span className="text-xs text-muted-foreground">
+                            <span className="text-[10px] sm:text-xs text-muted-foreground">
                               {new Date(review.createdAt).toLocaleDateString(
                                 "vi-VN",
                                 {
@@ -341,24 +331,22 @@ function ReviewSection({ user, recipeId, authorId, onChanged }: ReviewSectionPro
                           <StarDisplay rating={review.rating} />
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex items-center gap-1 sm:gap-2">
                           {isAdmin && (
                             <Button
                               type="button"
                               variant="secondary"
-                              size="sm"
+                              size="icon-sm"
                               disabled={togglingId === review._id}
                               onClick={() => handleToggleVisibility(review._id)}
                             >
                               {review.isHidden ? (
                                 <>
                                   <RiEyeLine size={16} />
-                                  Hiện
                                 </>
                               ) : (
                                 <>
                                   <RiEyeOffLine size={16} />
-                                  Ẩn
                                 </>
                               )}
                             </Button>
@@ -371,13 +359,12 @@ function ReviewSection({ user, recipeId, authorId, onChanged }: ReviewSectionPro
                                   <Button
                                     type="button"
                                     variant="destructive"
-                                    size="sm"
+                                    size="icon-sm"
                                     disabled={deletingId === review._id}
                                   />
                                 }
                               >
                                 <RiDeleteBinLine className="size-3.5" />
-                                Xóa
                               </AlertDialogTrigger>
                               <AlertDialogContent>
                                 <AlertDialogHeader>
@@ -410,7 +397,7 @@ function ReviewSection({ user, recipeId, authorId, onChanged }: ReviewSectionPro
                       </div>
 
                       {review.comment && (
-                        <p className="text-sm whitespace-pre-line">
+                        <p className="text-xs sm:text-sm whitespace-pre-line">
                           {review.comment}
                         </p>
                       )}

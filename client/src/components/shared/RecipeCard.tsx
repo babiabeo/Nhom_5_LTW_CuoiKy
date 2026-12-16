@@ -130,7 +130,7 @@ export function RecipeCard({
                 render={<Link to={`/recipes/${recipe._id}/edit`} />}
               >
                 <RiPencilLine />
-                Chỉnh sửa
+                Sửa
               </Button>
 
               <AlertDialog>
@@ -139,7 +139,7 @@ export function RecipeCard({
                     <Button
                       variant="destructive"
                       size="xs"
-                      className="sm:h-9 sm:px-3 sm:text-sm"
+                      className="flex-1 sm:h-9 sm:px-3 sm:text-sm"
                       disabled={optionDeleteHandle.deletingId === recipe._id}
                     />
                   }

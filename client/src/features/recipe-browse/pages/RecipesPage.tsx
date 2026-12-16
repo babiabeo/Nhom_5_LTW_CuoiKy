@@ -249,10 +249,9 @@ export function RecipesPage() {
                 </Button>
               )}
             </CardHeader>
-            <CardContent className="space-y-5">
-              <Separator />
+            <CardContent className="space-y-4">
               <div>
-                <span className="text-xs font-medium">Danh mục</span>
+                <span className="font-medium max-sm:text-xs">Danh mục</span>
                 {categoriesQuery.loading ? (
                   <div className="space-y-2">
                     <Skeleton className="h-4 w-3/4" />
@@ -276,7 +275,9 @@ export function RecipesPage() {
                             checked={checked}
                             onCheckedChange={() => toggleCategory(category._id)}
                           />
-                          <span className="truncate">{category.name}</span>
+                          <span className="truncate max-sm:text-xs">
+                            {category.name}
+                          </span>
                         </Label>
                       );
                     })}
@@ -287,7 +288,7 @@ export function RecipesPage() {
               <Separator />
 
               <div>
-                <span className="text-xs font-medium">Độ khó</span>
+                <span className="font-medium max-sm:text-xs">Độ khó</span>
                 <div className="space-y-2 pt-2">
                   {DIFFICULTIES.map((level) => {
                     const checked = selectedDifficulties.includes(level);
@@ -297,7 +298,7 @@ export function RecipesPage() {
                           checked={checked}
                           onCheckedChange={() => toggleDifficulty(level)}
                         />
-                        <span>{level}</span>
+                        <span className="max-sm:text-xs">{level}</span>
                       </Label>
                     );
                   })}
@@ -307,7 +308,9 @@ export function RecipesPage() {
               <Separator />
 
               <div className="space-y-2">
-                <Label htmlFor="filter-max-time">Thời gian tối đa</Label>
+                <Label htmlFor="filter-max-time" className="max-sm:text-xs">
+                  Thời gian tối đa
+                </Label>
                 <NativeSelect
                   id="filter-max-time"
                   className="w-full"
@@ -339,7 +342,9 @@ export function RecipesPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="filter-min-rating">Đánh giá tối thiểu</Label>
+                <Label className="max-sm:text-xs" htmlFor="filter-min-rating">
+                  Đánh giá tối thiểu
+                </Label>
                 <NativeSelect
                   id="filter-min-rating"
                   className="w-full"

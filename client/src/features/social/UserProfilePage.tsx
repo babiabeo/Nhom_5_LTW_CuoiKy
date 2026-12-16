@@ -103,9 +103,9 @@ function UserProfilePage() {
   return (
     <section className="space-y-6">
       <Card>
-        <CardContent className="flex flex-wrap items-center justify-between gap-4 py-6">
+        <CardContent className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <Avatar className="size-20 text-3xl sm:size-24 sm:text-4xl">
+            <Avatar className="size-16 sm:size-20 text-3xl sm:size-24 sm:text-4xl">
               {profile.avatarUrl && (
                 <AvatarImage src={profile.avatarUrl} alt="" />
               )}
@@ -113,14 +113,14 @@ function UserProfilePage() {
             </Avatar>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-heading text-xl font-semibold">
+                <h1 className="font-heading sm:text-lg md:text-xl font-semibold">
                   {profile.name}
                 </h1>
-                <Badge variant="secondary">
+                <Badge variant="secondary" className="text-[10px] sm:text-sm">
                   {profile.role === "admin" ? "Quản trị viên" : "Thành viên"}
                 </Badge>
               </div>
-              <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+              <p className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-muted-foreground">
                 <RiCalendarLine className="size-3.5" />
                 Tham gia từ{" "}
                 {new Date(profile.createdAt).toLocaleDateString("vi-VN", {
@@ -133,7 +133,7 @@ function UserProfilePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
               <RiRestaurantLine className="size-4" />
               <span>Đã đăng {total} công thức</span>
             </div>
@@ -189,7 +189,7 @@ function UserProfilePage() {
                   </Link>
                   <FavoriteButton
                     recipeId={recipe._id}
-                    className="absolute top-3 right-3 z-10 max-sm:top-2 max-sm:left-2 max-sm:right-auto max-sm:size-8"
+                    className="absolute top-3 right-3 z-10"
                   />
                 </div>
               ))}

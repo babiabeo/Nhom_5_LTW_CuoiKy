@@ -122,7 +122,7 @@ export function RecipeDetailPage() {
       )}
 
       <section className="grid min-w-0 grid-cols-1 gap-[clamp(1.25rem,3vw,2.5rem)] lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
-        <div className="aspect-[4/3] overflow-hidden rounded-3xl border border-border bg-muted max-[760px]:aspect-[16/10] max-[760px]:rounded-2xl">
+        <div className="aspect-4/3 overflow-hidden rounded-3xl border border-border bg-muted max-[760px]:aspect-16/10 max-[760px]:rounded-2xl">
           {recipe.imageUrl ? (
             <img
               src={recipe.imageUrl}
@@ -146,24 +146,24 @@ export function RecipeDetailPage() {
               )}
             </div>
 
-            <h1 className="max-w-[18ch] wrap-anywhere font-heading text-[clamp(2rem,4vw,3.75rem)] leading-[1.04] font-bold tracking-[-0.06em] max-[760px]:text-[clamp(2rem,9vw,3rem)]">
+            <h1 className="max-w-[18ch] wrap-anywhere font-heading text-[clamp(2rem,4vw,3.75rem)] leading-[1.04] font-bold tracking-[-0.06em] max-[760px]:text-[clamp(1rem,7vw,3rem)]">
               {recipe.title}
             </h1>
 
             {recipe.description && (
-              <p className="max-w-[62ch] text-base leading-[1.8] text-muted-foreground">
+              <p className="max-w-[62ch] text-xs sm:text-base leading-[1.8] text-muted-foreground">
                 {recipe.description}
               </p>
             )}
 
-            <div className="flex flex-wrap items-center gap-[0.65rem] text-sm text-muted-foreground">
-              <span className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-card px-3 py-[0.45rem]">
+            <div className="flex flex-wrap items-center gap-[0.65rem] text-xs sm:text-sm text-muted-foreground">
+              <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-card px-2 py-[5.2px] sm:px-3 sm:py-[0.45rem]">
                 <RiTimeLine className="size-4" aria-hidden="true" />
                 {recipe.cookingTime} phút
               </span>
               <Link
                 to={`/users/${recipe.author._id}`}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-card px-3 py-[0.45rem] transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border bg-card px-2 py-[5.2px] sm:px-3 sm:py-[0.45rem] transition-colors duration-200 hover:bg-primary/10 hover:text-primary"
               >
                 <RiUserLine className="size-4" aria-hidden="true" />
                 {recipe.author.name}
@@ -207,17 +207,17 @@ export function RecipeDetailPage() {
           </CardHeader>
           <CardContent>
             {sortedSteps.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-xs sm:text-sm text-muted-foreground">
                 Chưa có hướng dẫn các bước nấu.
               </p>
             ) : (
               <ol className="space-y-4">
                 {sortedSteps.map((step) => (
-                  <li key={step.stepNumber} className="flex gap-3">
+                  <li key={step.stepNumber} className="flex flex-col sm:flex-row gap-3">
                     <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
                       {step.stepNumber}
                     </span>
-                    <p className="pt-0.5 text-sm leading-relaxed">
+                    <p className="pt-0.5 text-xs sm:text-sm leading-relaxed">
                       {step.instruction}
                     </p>
                   </li>
