@@ -144,6 +144,25 @@ export async function deleteUser(req, res, next) {
         );
     }
 
+    const password = req.body?.password;
+    if (!password) {
+      return res
+        .status(400)
+        .json(errJson("Vui lòng nhập mật khẩu để xác nhận xóa tài khoản"));
+    }
+
+    const admin = await User.findById(req.user.id).select("+password").lean();
+    if (!admin) {
+      return res.status(404).json(errJson("Không tìm thấy người dùng"));
+    }
+
+    const isMatch = await bcrypt.compare(password, admin.password);
+    if (!isMatch) {
+      return res
+        .status(403)
+        .json(errJson("Mật khẩu xác nhận không chính xác"));
+    }
+
     const recipes = await Recipe.find({ author: id })
       .select("imageUrl")
       .lean();
@@ -253,7 +272,7 @@ export async function deleteMe(req, res, next) {
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      return res.status(401).json(errJson("Mật khẩu xác nhận không chính xác"));
+      return res.status(403).json(errJson("Mật khẩu xác nhận không chính xác"));
     }
 
     const recipes = await Recipe.find({ author: req.user.id })
