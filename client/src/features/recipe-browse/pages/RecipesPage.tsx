@@ -39,7 +39,7 @@ type SortOption = "newest" | "oldest" | "rating" | "quickest";
 
 const DIFFICULTIES: Difficulty[] = ["Dễ", "Trung bình", "Khó"];
 const VALID_SORTS: SortOption[] = ["newest", "oldest", "rating", "quickest"];
-const PAGE_LIMIT = 9;
+const PAGE_LIMIT = 12;
 
 function parsePage(raw: string | null): number {
   const num = Number(raw);
@@ -222,7 +222,7 @@ export function RecipesPage() {
   return (
     <section className="space-y-6">
       <div className="space-y-1 border-b border-border pb-5">
-        <h1 className="font-heading text-2xl font-bold sm:text-3xl">
+        <h1 className="font-heading text-2xl font-bold sm:text-3xl md:text-4xl">
           Danh sách công thức
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -371,9 +371,9 @@ export function RecipesPage() {
         </aside>
 
         <section className="flex-1 min-w-0 space-y-6">
-          <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-6">
-            <div className="flex gap-3 flex-row items-center">
-              <InputGroup className="flex-1">
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:p-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <InputGroup className="h-8 w-full min-w-0 sm:h-9 sm:flex-1">
                 <InputGroupAddon>
                   <RiSearchLine
                     className="text-muted-foreground"
@@ -383,6 +383,7 @@ export function RecipesPage() {
                 <InputGroupInput
                   aria-label="Tìm theo tên món"
                   placeholder="Nhập tên món ăn..."
+                  className="h-8 text-sm sm:h-9 sm:text-base"
                   value={searchInput}
                   onChange={(event) => setSearchInput(event.target.value)}
                 />
@@ -390,7 +391,7 @@ export function RecipesPage() {
               <NativeSelect
                 id="sort-recipes"
                 size="sm"
-                className="w-fit h-full"
+                className="h-8 w-full sm:w-fit [&>select]:text-xs sm:[&>select]:text-sm"
                 value={sort}
                 onChange={(event) => updateParams({ sort: event.target.value })}
               >
@@ -424,9 +425,9 @@ export function RecipesPage() {
           </div>
 
           {recipesQuery.loading ? (
-            <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
               {Array.from({ length: 6 }, (_, index) => (
-                <div key={index} className="space-y-3 rounded-lg  p-3">
+                <div key={index} className="space-y-3 rounded-lg p-3">
                   <Skeleton className="aspect-4/3 w-full rounded-md" />
                   <Skeleton className="h-4 w-1/3" />
                   <Skeleton className="h-5 w-4/5" />
@@ -452,7 +453,7 @@ export function RecipesPage() {
             />
           ) : (
             <>
-              <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
                 {recipes.map((recipe) => (
                   <div key={recipe._id} className="relative">
                     <Link
@@ -463,7 +464,7 @@ export function RecipesPage() {
                     </Link>
                     <FavoriteButton
                       recipeId={recipe._id}
-                      className="absolute top-3 right-3 z-10"
+                      className="absolute z-10 top-3 right-3"
                     />
                   </div>
                 ))}

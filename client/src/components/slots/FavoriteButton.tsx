@@ -44,15 +44,14 @@ function FavoriteButton({ recipeId, className }: FavoriteButtonProps) {
   return (
     <Button
       variant="secondary"
-      size="icon"
       disabled={pending}
       onClick={handleClick}
-      className={cn("bg-secondary", className)}
+      className={cn("bg-secondary size-7 md:size-9", className)}
     >
       {liked ? (
-        <RiHeartFill className="size-5" color="red" />
+        <RiHeartFill className="size-4 md:size-5" color="red" />
       ) : (
-        <RiHeartLine className="size-5 text-muted-foreground" />
+        <RiHeartLine className="size-4 md:size-5 text-muted-foreground" />
       )}
     </Button>
   );

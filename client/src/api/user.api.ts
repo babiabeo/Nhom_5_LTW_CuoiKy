@@ -12,14 +12,14 @@ export interface User {
 }
 
 export interface UserMe extends User {
-  favorites: string[]; // favorite recipes' IDs
+  favorites: string[];
 }
 
 export interface Favorite {
   _id: string;
   title: string;
   imageUrl: string;
-  cookingTime: number; // in minute
+  cookingTime: number;
   difficulty: "Dễ" | "Trung bình" | "Khó";
   averageRating: number;
   reviewCount: number;

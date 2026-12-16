@@ -7,7 +7,6 @@ import {
   Sheet,
   SheetClose,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -287,7 +286,7 @@ function Layout() {
               </SheetTrigger>
               <SheetContent
                 side="left"
-                className="w-[min(20rem,85vw)] rounded-r-2xl border-r border-border bg-background p-0 min-[840px]:hidden"
+                className="w-[min(10rem,50vw)] rounded-r-xl border-r border-border bg-background p-0 min-[840px]:hidden"
                 showCloseButton={false}
               >
                 <SheetHeader className="border-b border-border p-6 pr-16 text-left">
@@ -311,15 +310,12 @@ function Layout() {
                       <SheetTitle className="text-lg font-bold">
                         CookIt
                       </SheetTitle>
-                      <SheetDescription>
-                        Tìm cảm hứng cho bữa ăn tiếp theo.
-                      </SheetDescription>
                     </div>
                   </div>
                 </SheetHeader>
                 <nav
                   aria-label="Menu chính"
-                  className="flex-1 space-y-6 overflow-y-auto px-4 py-5"
+                  className="flex-1 space-y-6 overflow-y-auto p-2"
                 >
                   {navigationGroups.map((group) => {
                     const isGroupActive = group.items.some((item) =>
@@ -354,7 +350,7 @@ function Layout() {
                                   aria-current={isActive ? "page" : undefined}
                                   onClick={() => setMobileMenuOpen(false)}
                                   className={cn(
-                                    "flex min-h-[2.8rem] items-center gap-3 rounded-xl px-[0.8rem] py-[0.65rem] text-[0.9rem] font-medium",
+                                    "flex min-h-8 items-center gap-3 rounded-xl py-2 px-4 text-xs md:text-sm font-medium",
                                     isActive
                                       ? "bg-[color-mix(in_oklch,var(--primary)_12%,var(--card))] text-primary"
                                       : "text-foreground hover:bg-muted",
@@ -497,7 +493,10 @@ function Layout() {
                 >
                   Đăng nhập
                 </Button>
-                <Button size="sm" onClick={() => navigate("/register")}>
+                <Button
+                  size="sm"
+                  onClick={() => navigate("/register")}
+                >
                   Đăng ký
                 </Button>
               </>
@@ -510,7 +509,7 @@ function Layout() {
           <Outlet />
         </div>
       </main>
-      <footer className="border-t border-border bg-card/65 px-4 py-6 text-center text-xs leading-6 text-muted-foreground print:hidden">
+      <footer className="border-t border-border bg-card/65 px-4 py-6 text-center text-[10px] sm:text-xs leading-6 text-muted-foreground print:hidden">
         <div className="mx-auto max-w-[1440px]">
           <p>
             Các công thức món ăn được lấy từ nhiều nguồn. Bản quyền thuộc về tác

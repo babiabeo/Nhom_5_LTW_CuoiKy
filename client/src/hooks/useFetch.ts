@@ -18,7 +18,7 @@ interface Settled<T> {
 }
 
 export function useFetch<T>(
-  fetcher: (signal: AbortSignal) => Promise<T>, // one of functions in SERVER_API in src/api/index.ts
+  fetcher: (signal: AbortSignal) => Promise<T>,
   deps: DependencyList = [],
   { enabled = true }: UseFetchOptions = {},
 ): UseFetchResult<T> {

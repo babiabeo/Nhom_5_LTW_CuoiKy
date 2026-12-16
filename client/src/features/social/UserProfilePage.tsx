@@ -189,7 +189,7 @@ function UserProfilePage() {
                   </Link>
                   <FavoriteButton
                     recipeId={recipe._id}
-                    className="absolute top-3 right-3 z-10"
+                    className="absolute top-3 right-3 z-10 max-sm:top-2 max-sm:left-2 max-sm:right-auto max-sm:size-8"
                   />
                 </div>
               ))}

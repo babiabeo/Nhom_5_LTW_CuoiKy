@@ -81,7 +81,7 @@ function MealPlanTab() {
   return (
     <section className="space-y-3">
       <div
-        className={`overflow-hidden bg-card rounded-xl p-6 border border-border print:border-0 print:p-0 print:rounded-none ${clearing ? "pointer-events-none opacity-60" : ""}`}
+        className={`overflow-hidden bg-card rounded-xl p-4 md:p-6 border border-border print:border-0 print:p-0 print:rounded-none ${clearing ? "pointer-events-none opacity-60" : ""}`}
         aria-busy={clearing}
         inert={clearing}
       >
@@ -124,8 +124,8 @@ function MealPlanTab() {
           </TableBody>
         </Table>
       </div>
-      <div className="flex justify-between items-center">
-        <p className="italic print:hidden">
+      <div className="flex justify-between items-center gap-2">
+        <p className="italic print:hidden text-xs">
           Cập nhật lúc{" "}
           {new Date(plan.updatedAt).toLocaleString("vi-VN", {
             day: "2-digit",

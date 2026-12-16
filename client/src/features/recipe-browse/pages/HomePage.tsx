@@ -3,7 +3,6 @@ import {
   RiArrowRightLine,
   RiRestaurant2Line,
   RiFireLine,
-  RiSearchLine,
   RiSparkling2Line,
 } from "@remixicon/react";
 import { RECIPES_API, type RecipeSummary } from "@/api/recipe.api";
@@ -40,14 +39,14 @@ function RecipeSection({
     <section className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
-          <h2 className="inline-flex items-center gap-2 font-heading text-xl font-bold">
+          <h2 className="inline-flex items-center gap-2 font-heading text-xl font-bold sm:text-2xl md:text-3xl">
             <Icon className="size-5 text-primary" aria-hidden="true" />
             {title}
           </h2>
           <p className="text-sm text-muted-foreground">{description}</p>
         </div>
         <Button
-          variant="secondary"
+          variant="ghost"
           nativeButton={false}
           render={<Link to={viewAllTo} />}
         >
@@ -88,24 +87,26 @@ function RecipeSection({
 
 export function HomePage() {
   const featured = useFetch(
-    (signal) => RECIPES_API.getAll({ sort: "rating", limit: 6 }, signal),
+    (signal) => RECIPES_API.getAll({ sort: "rating", limit: 4 }, signal),
     [],
   );
 
   const newest = useFetch(
-    (signal) => RECIPES_API.getAll({ sort: "newest", limit: 6 }, signal),
+    (signal) => RECIPES_API.getAll({ sort: "newest", limit: 4 }, signal),
     [],
   );
 
+  const featuredRecipe = featured.data?.recipes[0];
+
   return (
-    <section className="flex flex-col gap-[clamp(3rem,5vw,4.5rem)]">
-      <section className="relative grid min-h-[clamp(26rem,55vw,39rem)] grid-cols-[minmax(0,1.05fr)_minmax(18rem,0.95fr)] items-center gap-[clamp(2rem,5vw,5rem)] overflow-hidden rounded-[2rem] border border-[color-mix(in_oklch,var(--primary)_12%,var(--border))] bg-[image:radial-gradient(ellipse_at_78%_50%,color-mix(in_oklch,var(--accent)_45%,transparent),transparent_46%),linear-gradient(120deg,var(--card)_10%,color-mix(in_oklch,var(--background)_76%,var(--accent))_100%)] p-[clamp(2rem,6vw,5.5rem)] before:absolute before:top-[-18rem] before:right-[-9rem] before:z-0 before:size-[43rem] before:rounded-full before:border before:border-[color-mix(in_oklch,var(--primary)_15%,transparent)] before:content-[''] after:absolute after:top-[-13rem] after:right-[-4rem] after:z-0 after:size-[33rem] after:rounded-full after:border after:border-[color-mix(in_oklch,var(--primary)_15%,transparent)] after:content-[''] max-[760px]:min-h-0 max-[760px]:grid-cols-1 max-[760px]:gap-4 max-[760px]:rounded-3xl max-[760px]:p-[clamp(1.5rem,6vw,2.5rem)]">
-        <div className="relative z-1 max-w-[42rem] space-y-6">
+    <section className="flex flex-col gap-[clamp(3.5rem,5vw,4.5rem)]">
+      <section className="relative grid min-h-[clamp(26rem,55vw,39rem)] grid-cols-[minmax(0,0.82fr)_minmax(18rem,1.18fr)] items-stretch overflow-hidden rounded-[2rem] border border-[color-mix(in_oklch,var(--anchor)_20%,var(--border))] bg-anchor text-anchor-foreground max-[760px]:min-h-0 max-[760px]:grid-cols-1 max-[760px]:gap-4 max-[760px]:rounded-3xl max-[760px]:p-[clamp(1.5rem,6vw,2.5rem)]">
+        <div className="relative z-10 -mr-14 flex max-w-[42rem] flex-col justify-center gap-6 rounded-r-[2rem] bg-anchor py-[clamp(2rem,4vw,4rem)] pr-[clamp(1.5rem,4vw,4rem)] pl-[clamp(2rem,6vw,5.5rem)] max-[760px]:mr-0 max-[760px]:max-w-none max-[760px]:rounded-none max-[760px]:bg-transparent max-[760px]:p-0 max-[760px]:gap-4">
           <div className="space-y-5">
-            <h1 className="max-w-[12ch] text-[clamp(3rem,6vw,5.7rem)] leading-[0.99] font-extrabold tracking-[-0.07em]">
-              Mỗi bữa ăn, <span className="text-primary">một câu chuyện.</span>
+            <h1 className="max-w-[12ch] font-heading text-[clamp(2.5rem,5vw,5.7rem)] leading-[0.99] font-bold max-[760px]:max-w-none">
+              Mỗi bữa ăn, một câu chuyện.
             </h1>
-            <p className="max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
+            <p className="max-w-xl text-sm leading-7 text-anchor-foreground/75 sm:text-base lg:text-lg">
               Tìm công thức hợp khẩu vị, tận dụng nguyên liệu sẵn có và lưu lại
               những món cả nhà muốn thưởng thức thêm lần nữa.
             </p>
@@ -113,43 +114,40 @@ export function HomePage() {
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Button
               size="lg"
+              className="bg-anchor-foreground text-anchor hover:bg-anchor-foreground/90"
               nativeButton={false}
               render={<Link to="/recipes" />}
             >
               Khám phá công thức
               <RiArrowRightLine data-icon="inline-end" />
             </Button>
-            <Button
-              size="lg"
-              variant="secondary"
-              nativeButton={false}
-              render={<Link to="/search" />}
-            >
-              <RiSearchLine data-icon="inline-start" />
-              Tra cứu công thức
-            </Button>
           </div>
         </div>
 
-        <div className="relative z-[1] flex min-h-[23rem] items-center justify-center max-[760px]:min-h-[19rem]" aria-label="Gợi ý món ăn hôm nay">
-          <div className="relative flex aspect-square w-[min(100%,28rem)] rotate-[5deg] items-center justify-center overflow-hidden rounded-full border-[0.7rem] border-[color-mix(in_oklch,var(--card)_80%,transparent)] bg-[image:radial-gradient(circle_at_50%_50%,color-mix(in_oklch,var(--accent)_64%,var(--card))_0_37%,transparent_38%),radial-gradient(circle_at_49%_45%,color-mix(in_oklch,var(--primary)_24%,var(--card))_0_52%,transparent_53%),linear-gradient(145deg,color-mix(in_oklch,var(--accent)_56%,var(--card)),color-mix(in_oklch,var(--primary)_23%,var(--card)))] max-[760px]:w-[min(70vw,20rem)]">
-            {featured.data?.recipes[0]?.imageUrl ? (
+        <div
+          className="relative z-[1] flex min-h-[23rem] items-center justify-center max-[760px]:min-h-[19rem]"
+          aria-label="Gợi ý món ăn hôm nay"
+        >
+          <div className="absolute inset-0 overflow-hidden rounded-r-[2rem] bg-[color-mix(in_oklch,var(--anchor)_55%,var(--card))] max-[760px]:relative max-[760px]:inset-auto max-[760px]:aspect-square max-[760px]:w-[min(70vw,20rem)] max-[760px]:rounded-full max-[760px]:border-[0.7rem] max-[760px]:border-[color-mix(in_oklch,var(--anchor-foreground)_20%,var(--anchor))]">
+            {featuredRecipe?.imageUrl ? (
               <img
-                src={featured.data.recipes[0].imageUrl}
-                alt={featured.data.recipes[0].title}
-                className="size-full scale-[1.08] rotate-[-5deg] object-cover"
+                src={featuredRecipe.imageUrl}
+                alt={featuredRecipe.title}
+                className="size-full object-cover"
               />
             ) : (
               <RiRestaurant2Line
-                className="size-[22%] text-[color-mix(in_oklch,var(--primary)_85%,var(--foreground))] opacity-75"
+                className="absolute top-1/2 left-1/2 size-[22%] -translate-x-1/2 -translate-y-1/2 text-anchor-foreground/70"
                 aria-hidden="true"
               />
             )}
           </div>
-          <div className="absolute right-[-0.5rem] bottom-6 max-w-60 rounded-[1.1rem] border border-[color-mix(in_oklch,var(--card)_70%,transparent)] bg-[color-mix(in_oklch,var(--card)_86%,transparent)] p-4 backdrop-blur-[14px] max-[760px]:right-0 max-[760px]:bottom-2">
-            <p className="m-0 text-[0.68rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">Gợi ý hôm nay</p>
+          <div className="absolute right-4 bottom-4 z-10 max-w-60 rounded-xl border border-border bg-card p-4 text-card-foreground max-[760px]:right-0 max-[760px]:bottom-2">
+            <p className="m-0 text-xs font-medium text-muted-foreground">
+              Gợi ý hôm nay
+            </p>
             <p className="mt-1 font-heading text-base font-bold">
-              {featured.data?.recipes[0]?.title ?? "Khám phá món mới"}
+              {featuredRecipe?.title ?? "Khám phá món mới"}
             </p>
           </div>
         </div>

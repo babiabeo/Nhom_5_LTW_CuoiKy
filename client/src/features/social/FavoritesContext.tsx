@@ -81,4 +81,3 @@ function FavoritesProvider({ children }: { children: ReactNode }) {
 }
 
 export { FavoritesProvider };
-export type { FavoritesContextValue };
