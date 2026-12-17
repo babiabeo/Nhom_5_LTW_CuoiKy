@@ -1,18 +1,29 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router";
 import type { AppDispatch, RootState } from "@/app/store";
 import { Button } from "@/components/ui/button";
-import { fetchMealPlan } from "./mealPlanSlice";
+import {
+  clearMealPlanErrors,
+  fetchMealPlan,
+} from "./mealPlanSlice";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MealPlanTab } from "./MealPlanTab";
 import { ShoppingListTab } from "./ShoppingListTab";
 import { RiPrinterLine } from "@remixicon/react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function MealPlanPage() {
   const dispatch = useDispatch<AppDispatch>();
-  const { plan, loading, error } = useSelector(
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { plan, fetching, fetchError } = useSelector(
     (state: RootState) => state.mealPlan,
   );
+  const activeTab =
+    location.pathname === "/meal-plan/shopping-list"
+      ? "shopping-list"
+      : "meal-table";
 
   useEffect(() => {
     dispatch(fetchMealPlan());
@@ -33,13 +44,39 @@ function MealPlanPage() {
           Lưu thành PDF
         </Button>
       </div>
-      {error && <p className="text-sm text-destructive">{error}</p>}
-      {error && !plan && (
-        <Button onClick={() => dispatch(fetchMealPlan())}>Thử lại</Button>
+      {fetchError && <p className="text-sm text-destructive">{fetchError}</p>}
+      {fetchError && !plan && (
+        <Button
+          onClick={() => {
+            dispatch(clearMealPlanErrors());
+            dispatch(fetchMealPlan());
+          }}
+        >
+          Thử tải lại
+        </Button>
       )}
-      {loading && !plan && <p>Đang tải...</p>}
+      {fetching && !plan && (
+        <div
+          className="space-y-4"
+          aria-label="Đang tải thực đơn"
+          aria-busy="true"
+        >
+          <Skeleton className="h-10 w-48" />
+          <Skeleton className="h-48 w-full" />
+          <Skeleton className="h-48 w-full" />
+        </div>
+      )}
       {plan && (
-        <Tabs defaultValue="meal-table">
+        <Tabs
+          value={activeTab}
+          onValueChange={(value) => {
+            if (value === "shopping-list") {
+              navigate("/meal-plan/shopping-list");
+            } else if (value === "meal-table") {
+              navigate("/meal-plan");
+            }
+          }}
+        >
           <TabsList className="mb-6 print:hidden">
             <TabsTrigger value="meal-table">Thực đơn</TabsTrigger>
             <TabsTrigger value="shopping-list">Danh sách đi chợ</TabsTrigger>
@@ -48,7 +85,9 @@ function MealPlanPage() {
             <MealPlanTab />
           </TabsContent>
           <TabsContent value="shopping-list">
-            <ShoppingListTab />
+            <ShoppingListTab
+              onShowMealPlan={() => navigate("/meal-plan")}
+            />
           </TabsContent>
         </Tabs>
       )}

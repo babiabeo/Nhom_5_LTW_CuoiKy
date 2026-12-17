@@ -27,24 +27,26 @@ import {
   MEAL_KEYS,
   MEAL_LABELS,
   saveMealPlan,
-  toMealPlanUpdate,
+  saveMealPlanInOrder,
   type DayKey,
   type MealKey,
 } from "./mealPlanSlice";
 import { MealSlot } from "./components/MealSlot";
 import { RecipePickerDialog } from "./components/RecipePickerDialog";
-import { SHOPPING_CHECKED_STORAGE_KEY } from "./utils/shoppingList";
 import { RiBrush3Line } from "@remixicon/react";
 
 function MealPlanTab() {
   const dispatch = useDispatch<AppDispatch>();
-  const plan = useSelector((state: RootState) => state.mealPlan.plan);
+  const { plan, savingCount, saveError } = useSelector(
+    (state: RootState) => state.mealPlan,
+  );
   const [target, setTarget] = useState<{ day: DayKey; meal: MealKey } | null>(
     null,
   );
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [clearError, setClearError] = useState<string | null>(null);
+  const isSaving = savingCount > 0;
 
   if (!plan) return null;
 
@@ -53,8 +55,10 @@ function MealPlanTab() {
     setClearError(null);
 
     try {
-      await dispatch(saveMealPlan(toMealPlanUpdate(null))).unwrap();
-      window.localStorage.removeItem(SHOPPING_CHECKED_STORAGE_KEY);
+      const result = await saveMealPlanInOrder(dispatch, { type: "clear" });
+      if (saveMealPlan.rejected.match(result)) {
+        throw new Error(result.error.message ?? "Không thể xóa thực đơn.");
+      }
       setClearDialogOpen(false);
     } catch (error: unknown) {
       setClearError(
@@ -73,18 +77,26 @@ function MealPlanTab() {
   };
 
   const saveSlot = (day: DayKey, meal: MealKey, recipeId: string | null) => {
-    const update = toMealPlanUpdate(plan);
-    update[day][meal] = recipeId;
-    dispatch(saveMealPlan(update));
+    void saveMealPlanInOrder(dispatch, {
+      type: "set-slot",
+      day,
+      meal,
+      recipeId,
+    });
   };
 
   return (
     <section className="space-y-3">
       <div
-        className={`overflow-hidden bg-card rounded-xl p-4 md:p-6 border border-border print:border-0 print:p-0 print:rounded-none ${clearing ? "pointer-events-none opacity-60" : ""}`}
-        aria-busy={clearing}
-        inert={clearing}
+        className={`overflow-hidden bg-card rounded-xl p-4 md:p-6 border border-border print:border-0 print:p-0 print:rounded-none ${clearing || isSaving ? "pointer-events-none opacity-60" : ""}`}
+        aria-busy={clearing || isSaving}
+        inert={clearing || isSaving}
       >
+        {saveError && (
+          <p role="alert" className="mb-4 text-sm text-destructive">
+            {saveError}
+          </p>
+        )}
         <Table className="print:w-full print:table-fixed print:border-separate print:border-spacing-0 print:border-t print:border-l print:border-black print:text-black">
           <TableHeader>
             <TableRow>
@@ -139,13 +151,15 @@ function MealPlanTab() {
         <AlertDialog
           open={clearDialogOpen}
           onOpenChange={(open) => {
-            if (clearing) return;
+            if (clearing || isSaving) return;
             setClearDialogOpen(open);
             if (open) setClearError(null);
           }}
         >
           <AlertDialogTrigger
-            render={<Button variant="destructive" disabled={clearing} />}
+            render={
+              <Button variant="destructive" disabled={clearing || isSaving} />
+            }
             className="print:hidden"
           >
             <RiBrush3Line /> Xóa toàn bộ
@@ -164,16 +178,18 @@ function MealPlanTab() {
               </p>
             )}
             <AlertDialogFooter>
-              <AlertDialogCancel disabled={clearing}>Hủy</AlertDialogCancel>
+              <AlertDialogCancel disabled={clearing || isSaving}>
+                Hủy
+              </AlertDialogCancel>
               <AlertDialogAction
                 variant="destructive"
-                disabled={clearing}
+                disabled={clearing || isSaving}
                 onClick={(event) => {
                   event.preventDefault();
                   void clearWeek();
                 }}
               >
-                {clearing ? "Đang xóa..." : "Xóa"}
+                {clearing || isSaving ? "Đang lưu..." : "Xóa"}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

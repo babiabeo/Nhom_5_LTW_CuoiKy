@@ -3,9 +3,7 @@ import type { MealPlan } from "@/api/user.api";
 import {
   type DayKey,
   DAY_KEYS,
-  DAY_LABELS,
   MEAL_KEYS,
-  MEAL_LABELS,
 } from "../mealPlanSlice";
 
 export const SHOPPING_CHECKED_STORAGE_KEY = "meal-plan-shopping-checked";
@@ -16,30 +14,52 @@ export interface ShoppingListItem {
   name: string;
   amounts: string;
   usedFor: string[];
+  recipes: ShoppingRecipeReference[];
 }
 
-export interface ShoppingRecipeGroup {
-  recipeId: string;
+export interface ShoppingRecipeReference {
+  id: string;
   title: string;
-  locations: string[];
-  mealCount: number;
-  ingredients: Ingredient[];
+  imageUrl: string;
 }
 
 interface RecipeIngredient {
   ingredient: Ingredient;
   recipeId: string;
   recipeTitle: string;
+  recipeImageUrl: string;
 }
 
 interface IngredientTotals {
   name: string;
   units: Record<string, number>;
-  recipes: { id: string; title: string }[];
+  recipes: ShoppingRecipeReference[];
 }
 
 function normalizeIngredientName(name: string) {
   return name.trim().toLowerCase();
+}
+
+function getShoppingPlanIdentity(plan: MealPlan | null) {
+  if (!plan) return "no-plan";
+
+  const contents = DAY_KEYS.map((day) =>
+    MEAL_KEYS.map((meal) => {
+      const recipe = plan.days[day][meal];
+      return recipe
+        ? [
+            recipe._id,
+            recipe.ingredients.map(({ name, quantity, unit }) => [
+              name,
+              quantity,
+              unit,
+            ]),
+          ]
+        : null;
+    }),
+  );
+
+  return JSON.stringify([plan.updatedAt, contents]);
 }
 
 function normalizeUnit(unit: string) {
@@ -85,6 +105,7 @@ function buildShoppingList(
             ingredient,
             recipeId: recipe._id,
             recipeTitle: recipe.title,
+            recipeImageUrl: recipe.imageUrl,
           }))
         : [];
     }),
@@ -92,7 +113,7 @@ function buildShoppingList(
 
   const totals = ingredients.reduce<Record<string, IngredientTotals>>(
     (result, entry: RecipeIngredient) => {
-      const { ingredient, recipeId, recipeTitle } = entry;
+      const { ingredient, recipeId, recipeTitle, recipeImageUrl } = entry;
       const key = normalizeIngredientName(ingredient.name);
       const { unit, factor } = normalizeUnit(ingredient.unit);
       const current = result[key] ?? {
@@ -115,7 +136,10 @@ function buildShoppingList(
           },
           recipes: alreadyUsedByRecipe
             ? current.recipes
-            : [...current.recipes, { id: recipeId, title: recipeTitle }],
+            : [
+                ...current.recipes,
+                { id: recipeId, title: recipeTitle, imageUrl: recipeImageUrl },
+              ],
         },
       };
     },
@@ -129,57 +153,15 @@ function buildShoppingList(
       .map(([unit, total]) => formatAmount(total, unit))
       .join(" + "),
     usedFor: item.recipes.map((recipe) => recipe.title),
+    recipes: item.recipes,
   }));
-}
-
-function buildShoppingListByRecipe(
-  plan: MealPlan,
-  selectedDays: readonly DayKey[] = DAY_KEYS,
-): ShoppingRecipeGroup[] {
-  const days = DAY_KEYS.filter((day) => selectedDays.includes(day));
-  const recipeUses = days.flatMap((day) =>
-    MEAL_KEYS.flatMap((meal) => {
-      const recipe = plan.days[day][meal];
-      return recipe
-        ? [
-            {
-              recipe,
-              location: `${DAY_LABELS[day]} - ${MEAL_LABELS[meal]}`,
-            },
-          ]
-        : [];
-    }),
-  );
-
-  const groups = recipeUses.reduce<
-    Record<string, ShoppingRecipeGroup>
-  >((result, use) => {
-    const current = result[use.recipe._id];
-    const group: ShoppingRecipeGroup = current
-      ? {
-          ...current,
-          locations: [...current.locations, use.location],
-          mealCount: current.mealCount + 1,
-        }
-      : {
-          recipeId: use.recipe._id,
-          title: use.recipe.title,
-          locations: [use.location],
-          mealCount: 1,
-          ingredients: use.recipe.ingredients,
-        };
-
-    return { ...result, [use.recipe._id]: group };
-  }, {});
-
-  return Object.values(groups);
 }
 
 export {
   buildShoppingList,
-  buildShoppingListByRecipe,
   formatAmount,
   formatIngredientAmount,
+  getShoppingPlanIdentity,
   normalizeIngredientName,
   normalizeUnit,
 };
