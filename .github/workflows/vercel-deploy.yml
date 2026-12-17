@@ -43,12 +43,11 @@ jobs:
         if: github.event_name == 'pull_request'
         run: vercel pull --yes --environment=preview --token=${{ secrets.VERCEL_TOKEN }}
 
-      - name: Build & Deploy Preview
+      - name: Deploy Preview
         if: github.event_name == 'pull_request'
         id: preview
         run: |
-          vercel build --token=${{ secrets.VERCEL_TOKEN }}
-          URL=$(vercel deploy --prebuilt --token=${{ secrets.VERCEL_TOKEN }})
+          URL=$(vercel deploy --token=${{ secrets.VERCEL_TOKEN }})
           echo "url=$URL" >> "$GITHUB_OUTPUT"
 
       - name: Comment Preview URL on PR
