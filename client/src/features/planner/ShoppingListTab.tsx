@@ -1,22 +1,25 @@
 import { useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import type { RootState } from "@/app/store";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { ShoppingByIngredient } from "./components/ShoppingByIngredient";
 import { ShoppingByRecipe } from "./components/ShoppingByRecipe";
+import { ShoppingListEmptyState } from "./components/ShoppingListEmptyState";
+import { ShoppingListHeader } from "./components/ShoppingListHeader";
 import {
   buildShoppingList,
-  buildShoppingListByRecipe,
   SHOPPING_CHECKED_STORAGE_KEY,
   SHOPPING_DAYS_STORAGE_KEY,
 } from "./utils/shoppingList";
-import { DAY_KEYS, DAY_LABELS, type DayKey } from "./mealPlanSlice";
-import { Separator } from "@/components/ui/separator";
+import { buildShoppingListByRecipe } from "./utils/shoppingRecipes";
+import { DAY_KEYS, type DayKey } from "./mealPlanSlice";
 
-function ShoppingListTab() {
+interface ShoppingListTabProps {
+  onShowMealPlan: () => void;
+}
+
+function ShoppingListTab({ onShowMealPlan }: ShoppingListTabProps) {
   const plan = useSelector((state: RootState) => state.mealPlan.plan);
   const [checked, setChecked] = useLocalStorage<Record<string, boolean>>(
     SHOPPING_CHECKED_STORAGE_KEY,
@@ -42,70 +45,83 @@ function ShoppingListTab() {
         : [],
     [plan, selectedDays],
   );
+  const allRecipes = useMemo(
+    () => (plan ? buildShoppingListByRecipe(plan) : []),
+    [plan],
+  );
+  const checkedCount = items.filter((item) => checked[item.key]).length;
+
+  const toggleDay = (day: DayKey) => {
+    setSelectedDays((previous) =>
+      previous.includes(day)
+        ? previous.filter((selectedDay) => selectedDay !== day)
+        : [...previous, day],
+    );
+  };
 
   return (
-    <section className="space-y-6">
-      <div className="space-y-2 print:hidden bg-card rounded-xl p-4 md:p-6 border border-border">
-        <p className="text-lg font-medium">Chọn ngày cần mua</p>
-        <div className="flex flex-wrap gap-x-4 gap-y-2">
-          {DAY_KEYS.map((day) => (
-            <Label key={day} className="cursor-pointer font-normal text-sm">
-              <Checkbox
-                checked={selectedDays.includes(day)}
-                onCheckedChange={(checked) =>
-                  setSelectedDays((previous) => {
-                    if (checked) {
-                      return previous.includes(day)
-                        ? previous
-                        : [...previous, day];
-                    }
-                    return previous.filter(
-                      (selectedDay) => selectedDay !== day,
-                    );
-                  })
-                }
-              />
-              {DAY_LABELS[day]}
-            </Label>
-          ))}
-        </div>
-      </div>
-      <Separator />
-      {selectedDays.length === 0 ? (
-        <p className="text-sm text-muted-foreground" role="status">
-          Hãy chọn ít nhất một ngày để xem nguyên liệu cần mua.
-        </p>
-      ) : (
-        <div className="bg-card rounded-xl p-4 md:p-6 border border-border print:border-0 print:p-0 print:rounded-none">
-          <h1 className="text-lg font-medium mb-3">
-            Danh sách nguyên liệu cần mua
-          </h1>
+    <section className="space-y-5">
+      <ShoppingListHeader
+        selectedDays={selectedDays}
+        itemCount={items.length}
+        recipeCount={recipes.length}
+        checkedCount={checkedCount}
+        onToggleDay={toggleDay}
+        onSelectAll={() => setSelectedDays([...DAY_KEYS])}
+        onClear={() => setSelectedDays([])}
+      />
+      <ShoppingListEmptyState
+        hasRecipes={allRecipes.length > 0}
+        hasSelectedRecipes={recipes.length > 0}
+        selectedDays={selectedDays}
+        itemCount={items.length}
+        checkedCount={checkedCount}
+        onSelectAll={() => setSelectedDays([...DAY_KEYS])}
+        onShowMealPlan={onShowMealPlan}
+      />
+      {allRecipes.length > 0 &&
+        selectedDays.length > 0 &&
+        recipes.length > 0 && (
           <Tabs
             value={activeTab}
             onValueChange={(value) => {
               if (typeof value === "string") setActiveTab(value);
             }}
-            className="space-y-3"
+            className="space-y-4"
           >
             <TabsList className="print:hidden">
-              <TabsTrigger value="ingredients">Theo nguyên liệu</TabsTrigger>
-              <TabsTrigger value="recipes">Theo từng món</TabsTrigger>
+              <TabsTrigger
+                value="ingredients"
+                className="text-foreground! text-sm! dark:text-foreground!"
+              >
+                Theo nguyên liệu
+              </TabsTrigger>
+              <TabsTrigger
+                value="recipes"
+                className="text-foreground! text-sm! dark:text-foreground!"
+              >
+                Theo từng món
+              </TabsTrigger>
             </TabsList>
             <TabsContent value="ingredients">
-              <ShoppingByIngredient
-                items={items}
-                checked={checked}
-                onToggle={(key, isChecked) =>
-                  setChecked((previous) => ({ ...previous, [key]: isChecked }))
-                }
-              />
+              {items.length > 0 && (
+                <ShoppingByIngredient
+                  items={items}
+                  checked={checked}
+                  onToggle={(key, isChecked) =>
+                    setChecked((previous) => ({
+                      ...previous,
+                      [key]: isChecked,
+                    }))
+                  }
+                />
+              )}
             </TabsContent>
             <TabsContent value="recipes">
               <ShoppingByRecipe recipes={recipes} />
             </TabsContent>
           </Tabs>
-        </div>
-      )}
+        )}
     </section>
   );
 }

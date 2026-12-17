@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "@/app/store";
 import { Button } from "@/components/ui/button";
@@ -7,9 +7,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MealPlanTab } from "./MealPlanTab";
 import { ShoppingListTab } from "./ShoppingListTab";
 import { RiPrinterLine } from "@remixicon/react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function MealPlanPage() {
   const dispatch = useDispatch<AppDispatch>();
+  const [activeTab, setActiveTab] = useState("meal-table");
   const { plan, loading, error } = useSelector(
     (state: RootState) => state.mealPlan,
   );
@@ -37,9 +39,24 @@ function MealPlanPage() {
       {error && !plan && (
         <Button onClick={() => dispatch(fetchMealPlan())}>Thử lại</Button>
       )}
-      {loading && !plan && <p>Đang tải...</p>}
+      {loading && !plan && (
+        <div
+          className="space-y-4"
+          aria-label="Đang tải thực đơn"
+          aria-busy="true"
+        >
+          <Skeleton className="h-10 w-48" />
+          <Skeleton className="h-48 w-full" />
+          <Skeleton className="h-48 w-full" />
+        </div>
+      )}
       {plan && (
-        <Tabs defaultValue="meal-table">
+        <Tabs
+          value={activeTab}
+          onValueChange={(value) => {
+            if (typeof value === "string") setActiveTab(value);
+          }}
+        >
           <TabsList className="mb-6 print:hidden">
             <TabsTrigger value="meal-table">Thực đơn</TabsTrigger>
             <TabsTrigger value="shopping-list">Danh sách đi chợ</TabsTrigger>
@@ -48,7 +65,9 @@ function MealPlanPage() {
             <MealPlanTab />
           </TabsContent>
           <TabsContent value="shopping-list">
-            <ShoppingListTab />
+            <ShoppingListTab
+              onShowMealPlan={() => setActiveTab("meal-table")}
+            />
           </TabsContent>
         </Tabs>
       )}
