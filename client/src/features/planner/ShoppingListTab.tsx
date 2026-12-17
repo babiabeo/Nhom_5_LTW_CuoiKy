@@ -3,25 +3,36 @@ import { useSelector } from "react-redux";
 import type { RootState } from "@/app/store";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { useAuth } from "@/contexts/AuthContext";
 import { ShoppingByIngredient } from "./components/ShoppingByIngredient";
 import { ShoppingByRecipe } from "./components/ShoppingByRecipe";
 import { ShoppingListEmptyState } from "./components/ShoppingListEmptyState";
 import { ShoppingListHeader } from "./components/ShoppingListHeader";
 import {
   buildShoppingList,
+  getShoppingPlanIdentity,
   SHOPPING_CHECKED_STORAGE_KEY,
   SHOPPING_DAYS_STORAGE_KEY,
 } from "./utils/shoppingList";
 import { buildShoppingListByRecipe } from "./utils/shoppingRecipes";
 import { DAY_KEYS, type DayKey } from "./mealPlanSlice";
 
+interface ShoppingChecksByAccount {
+  [accountId: string]: {
+    planIdentity: string;
+    checked: Record<string, boolean>;
+  };
+}
+
 interface ShoppingListTabProps {
   onShowMealPlan: () => void;
 }
 
 function ShoppingListTab({ onShowMealPlan }: ShoppingListTabProps) {
+  const { user } = useAuth();
   const plan = useSelector((state: RootState) => state.mealPlan.plan);
-  const [checked, setChecked] = useLocalStorage<Record<string, boolean>>(
+  const [checksByAccount, setChecksByAccount] =
+    useLocalStorage<ShoppingChecksByAccount>(
     SHOPPING_CHECKED_STORAGE_KEY,
     {},
   );
@@ -30,6 +41,13 @@ function ShoppingListTab({ onShowMealPlan }: ShoppingListTabProps) {
     [...DAY_KEYS],
   );
   const [activeTab, setActiveTab] = useState("ingredients");
+  const accountId = user?._id ?? "anonymous";
+  const planIdentity = getShoppingPlanIdentity(plan);
+  const storedChecks = checksByAccount[accountId];
+  const checked =
+    storedChecks?.planIdentity === planIdentity
+      ? storedChecks.checked
+      : {};
 
   const items = useMemo(
     () =>
@@ -109,9 +127,17 @@ function ShoppingListTab({ onShowMealPlan }: ShoppingListTabProps) {
                   items={items}
                   checked={checked}
                   onToggle={(key, isChecked) =>
-                    setChecked((previous) => ({
+                    setChecksByAccount((previous) => ({
                       ...previous,
-                      [key]: isChecked,
+                      [accountId]: {
+                        planIdentity,
+                        checked: {
+                          ...(previous[accountId]?.planIdentity === planIdentity
+                            ? previous[accountId].checked
+                            : {}),
+                          [key]: isChecked,
+                        },
+                      },
                     }))
                   }
                 />

@@ -6,6 +6,7 @@ export const plannerRoutes: RouteObject[] = [
   {
     path: "/meal-plan",
     element: <MealPlanPage />,
+    children: [{ path: "shopping-list" }],
   },
   {
     path: "/recipes/:recipeId/cook",
