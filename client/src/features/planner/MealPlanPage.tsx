@@ -1,8 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router";
 import type { AppDispatch, RootState } from "@/app/store";
 import { Button } from "@/components/ui/button";
-import { fetchMealPlan } from "./mealPlanSlice";
+import {
+  clearMealPlanErrors,
+  fetchMealPlan,
+} from "./mealPlanSlice";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MealPlanTab } from "./MealPlanTab";
 import { ShoppingListTab } from "./ShoppingListTab";
@@ -11,10 +15,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 function MealPlanPage() {
   const dispatch = useDispatch<AppDispatch>();
-  const [activeTab, setActiveTab] = useState("meal-table");
-  const { plan, loading, error } = useSelector(
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { plan, fetching, fetchError } = useSelector(
     (state: RootState) => state.mealPlan,
   );
+  const activeTab =
+    location.pathname === "/meal-plan/shopping-list"
+      ? "shopping-list"
+      : "meal-table";
 
   useEffect(() => {
     dispatch(fetchMealPlan());
@@ -35,11 +44,18 @@ function MealPlanPage() {
           Lưu thành PDF
         </Button>
       </div>
-      {error && <p className="text-sm text-destructive">{error}</p>}
-      {error && !plan && (
-        <Button onClick={() => dispatch(fetchMealPlan())}>Thử lại</Button>
+      {fetchError && <p className="text-sm text-destructive">{fetchError}</p>}
+      {fetchError && !plan && (
+        <Button
+          onClick={() => {
+            dispatch(clearMealPlanErrors());
+            dispatch(fetchMealPlan());
+          }}
+        >
+          Thử tải lại
+        </Button>
       )}
-      {loading && !plan && (
+      {fetching && !plan && (
         <div
           className="space-y-4"
           aria-label="Đang tải thực đơn"
@@ -54,7 +70,11 @@ function MealPlanPage() {
         <Tabs
           value={activeTab}
           onValueChange={(value) => {
-            if (typeof value === "string") setActiveTab(value);
+            if (value === "shopping-list") {
+              navigate("/meal-plan/shopping-list");
+            } else if (value === "meal-table") {
+              navigate("/meal-plan");
+            }
           }}
         >
           <TabsList className="mb-6 print:hidden">
@@ -66,7 +86,7 @@ function MealPlanPage() {
           </TabsContent>
           <TabsContent value="shopping-list">
             <ShoppingListTab
-              onShowMealPlan={() => setActiveTab("meal-table")}
+              onShowMealPlan={() => navigate("/meal-plan")}
             />
           </TabsContent>
         </Tabs>

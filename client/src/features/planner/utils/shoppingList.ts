@@ -40,6 +40,28 @@ function normalizeIngredientName(name: string) {
   return name.trim().toLowerCase();
 }
 
+function getShoppingPlanIdentity(plan: MealPlan | null) {
+  if (!plan) return "no-plan";
+
+  const contents = DAY_KEYS.map((day) =>
+    MEAL_KEYS.map((meal) => {
+      const recipe = plan.days[day][meal];
+      return recipe
+        ? [
+            recipe._id,
+            recipe.ingredients.map(({ name, quantity, unit }) => [
+              name,
+              quantity,
+              unit,
+            ]),
+          ]
+        : null;
+    }),
+  );
+
+  return JSON.stringify([plan.updatedAt, contents]);
+}
+
 function normalizeUnit(unit: string) {
   const normalizedUnit = unit.trim().toLowerCase();
   if (["g", "gr", "gram"].includes(normalizedUnit)) {
@@ -139,6 +161,7 @@ export {
   buildShoppingList,
   formatAmount,
   formatIngredientAmount,
+  getShoppingPlanIdentity,
   normalizeIngredientName,
   normalizeUnit,
 };
