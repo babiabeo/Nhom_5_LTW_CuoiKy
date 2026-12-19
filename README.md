@@ -1,5 +1,7 @@
 # Sổ tay công thức nấu ăn
 
+Demo video: https://www.youtube.com/watch?v=REzicMQlvGs
+
 ## Hướng dẫn thiết lập hai thư mục `server` và `client`
 
 ### Server
