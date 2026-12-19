@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import type { RootState } from "@/app/store";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -28,6 +28,15 @@ interface ShoppingListTabProps {
   onShowMealPlan: () => void;
 }
 
+function keepChecksForItems(
+  checked: Record<string, boolean>,
+  items: ReturnType<typeof buildShoppingList>,
+) {
+  return Object.fromEntries(
+    items.flatMap((item) => (checked[item.key] ? [[item.key, true]] : [])),
+  );
+}
+
 function ShoppingListTab({ onShowMealPlan }: ShoppingListTabProps) {
   const { user } = useAuth();
   const plan = useSelector((state: RootState) => state.mealPlan.plan);
@@ -44,10 +53,6 @@ function ShoppingListTab({ onShowMealPlan }: ShoppingListTabProps) {
   const accountId = user?._id ?? "anonymous";
   const planIdentity = getShoppingPlanIdentity(plan);
   const storedChecks = checksByAccount[accountId];
-  const checked =
-    storedChecks?.planIdentity === planIdentity
-      ? storedChecks.checked
-      : {};
 
   const items = useMemo(
     () =>
@@ -55,6 +60,10 @@ function ShoppingListTab({ onShowMealPlan }: ShoppingListTabProps) {
         ? buildShoppingList(plan, selectedDays)
         : [],
     [plan, selectedDays],
+  );
+  const allItems = useMemo(
+    () => (plan ? buildShoppingList(plan) : []),
+    [plan],
   );
   const recipes = useMemo(
     () =>
@@ -67,6 +76,30 @@ function ShoppingListTab({ onShowMealPlan }: ShoppingListTabProps) {
     () => (plan ? buildShoppingListByRecipe(plan) : []),
     [plan],
   );
+  const checked =
+    storedChecks?.planIdentity === planIdentity
+      ? storedChecks.checked
+      : keepChecksForItems(storedChecks?.checked ?? {}, allItems);
+
+  useEffect(() => {
+    if (!storedChecks || storedChecks.planIdentity === planIdentity) return;
+
+    setChecksByAccount((previous) => {
+      const currentChecks = previous[accountId];
+      if (!currentChecks || currentChecks.planIdentity === planIdentity) {
+        return previous;
+      }
+
+      return {
+        ...previous,
+        [accountId]: {
+          planIdentity,
+          checked: keepChecksForItems(currentChecks.checked, allItems),
+        },
+      };
+    });
+  }, [accountId, allItems, planIdentity, setChecksByAccount, storedChecks]);
+
   const checkedCount = items.filter((item) => checked[item.key]).length;
 
   const toggleDay = (day: DayKey) => {
@@ -132,9 +165,7 @@ function ShoppingListTab({ onShowMealPlan }: ShoppingListTabProps) {
                       [accountId]: {
                         planIdentity,
                         checked: {
-                          ...(previous[accountId]?.planIdentity === planIdentity
-                            ? previous[accountId].checked
-                            : {}),
+                          ...checked,
                           [key]: isChecked,
                         },
                       },
