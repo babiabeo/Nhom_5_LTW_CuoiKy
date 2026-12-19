@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
+import {
+  NavLink,
+  Outlet,
+  ScrollRestoration,
+  useLocation,
+  useNavigate,
+} from "react-router";
 import type { RemixiconComponentType } from "@remixicon/react";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
@@ -493,10 +499,7 @@ function Layout() {
                 >
                   Đăng nhập
                 </Button>
-                <Button
-                  size="sm"
-                  onClick={() => navigate("/register")}
-                >
+                <Button size="sm" onClick={() => navigate("/register")}>
                   Đăng ký
                 </Button>
               </>
@@ -528,6 +531,7 @@ function Layout() {
           </p>
         </div>
       </footer>
+      <ScrollRestoration />
     </div>
   );
 }
